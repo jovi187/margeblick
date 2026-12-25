@@ -1,4 +1,4 @@
-/* Margeblick App – Issues #3 und #4: Baustellen-Anlage, Liste und 10-Sekunden-Erfassung. */
+/* Margeblick App – Issues #3 bis #5: Baustellen-Anlage, 10-Sekunden-Erfassung und Live-Ampel. */
 (() => {
   'use strict';
 
@@ -7,10 +7,17 @@
     recentProject: 'margeblick.recentProject'
   };
 
+  const LIGHT_META = {
+    Green: { word: 'Grün', className: 'green' },
+    Yellow: { word: 'Gelb', className: 'yellow' },
+    Red: { word: 'Rot', className: 'red' }
+  };
+
   const state = {
     projects: [],
     summary: null,
     view: 'dashboard',
+    openDetails: new Set(),
     capture: {
       projectId: null,
       kind: 'Time'
@@ -20,6 +27,7 @@
   const euro = new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' });
   const number2 = new Intl.NumberFormat('de-AT', { maximumFractionDigits: 2 });
   const percent1 = new Intl.NumberFormat('de-AT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const dateTime = new Intl.DateTimeFormat('de-AT', { dateStyle: 'short', timeStyle: 'short' });
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -65,11 +73,9 @@
     return String(Math.round(value * 100) / 100).replace('.', ',');
   }
 
-  function trafficWord(light) {
-    if (light === 'Green') return 'Grün';
-    if (light === 'Yellow') return 'Gelb';
-    if (light === 'Red') return 'Rot';
-    return '';
+  function lightWord(light) {
+    const meta = LIGHT_META[light];
+    return meta ? meta.word : '';
   }
 
   // ------------------------------------------------------------------ API
@@ -166,6 +172,13 @@
       const data = await api('/api/projects');
       state.projects = data.projects;
       state.summary = data.summary;
+
+      // Offene Detailansichten geschlossen halten, wenn die Baustelle nicht mehr existiert
+      const ids = new Set(state.projects.map((project) => project.id));
+      for (const id of Array.from(state.openDetails)) {
+        if (!ids.has(id)) state.openDetails.delete(id);
+      }
+
       ensureCaptureSelection();
       renderSummary();
       renderProjects();
@@ -177,13 +190,17 @@
       showToast(error.message, 'error');
       $('#project-list').replaceChildren(el('p', 'error-box', error.message));
       $('#empty-state').hidden = true;
+      $('#dashboard-toolbar').hidden = true;
     }
   }
 
   function renderSummary() {
     const summary = state.summary;
     const container = $('#summary');
-    if (!summary || summary.projectCount === 0) {
+    const hasProjects = Boolean(summary && summary.projectCount > 0);
+    $('#dashboard-toolbar').hidden = !hasProjects;
+
+    if (!hasProjects) {
       container.hidden = true;
       container.replaceChildren();
       return;
@@ -230,41 +247,228 @@
     }
   }
 
-  // Basis-Karte (Issue #3/#4). Das vollständige Dashboard mit Ampel folgt in Issue #5.
   function buildProjectCard(project) {
-    const card = el('article', 'project-card');
-    card.dataset.projectId = String(project.id);
+    const m = project.metrics;
+    const light = LIGHT_META[m.trafficLight] || { word: m.trafficLight, className: 'green' };
+    const detailsOpen = state.openDetails.has(project.id);
 
-    const head = el('div', 'project-head');
-    const titles = el('div');
+    const card = el('article', `project-card light-${light.className}`);
+    card.dataset.projectId = String(project.id);
+    card.dataset.light = m.trafficLight;
+
+    // Ampel + Status
+    const top = el('div', 'card-top');
+    const lightWrap = el('div', 'light-wrap');
+    const dot = el('span', `light-dot light-dot-${light.className}`);
+    dot.setAttribute('role', 'img');
+    dot.setAttribute('aria-label', `Ampel ${light.word}: ${m.trafficLabel}`);
+    const lightText = el('div', 'light-text');
+    lightText.append(el('span', 'light-label', m.trafficLabel));
+    lightText.append(el('span', 'light-sub', `${percent1.format(m.costRatioPercent)} % vom Budget verbraucht`));
+    lightWrap.append(dot, lightText);
+    top.append(lightWrap);
+    top.append(el('span', `light-badge light-badge-${light.className}`, light.word));
+    card.append(top);
+
+    // Titel
+    const titles = el('div', 'project-titles');
     titles.append(el('h2', 'project-name', project.name));
     titles.append(el('p', 'project-customer', project.customer || 'Ohne Kundenangabe'));
-    head.append(titles);
-    card.append(head);
+    card.append(titles);
 
-    const facts = el('dl', 'project-facts');
-    const rows = [
-      ['Angebots-Budget', euro.format(project.budget)],
-      ['Geplante Stunden', `${number2.format(project.plannedHours)} h`],
-      ['Interner Stundensatz', `${euro.format(project.hourlyRate)} / h`]
+    // Fortschrittsbalken
+    const bar = el('div', 'progress');
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', `Budget zu ${percent1.format(m.costRatioPercent)} % verbraucht`);
+    const fill = el('span', `progress-fill progress-${light.className}`);
+    fill.style.width = `${Math.min(100, Math.max(0, m.costRatioPercent))}%`;
+    bar.append(fill);
+    card.append(bar);
+
+    // Kennzahlen
+    const metricsGrid = el('dl', 'metrics-grid');
+    const hourHint = m.overPlannedHours
+      ? 'über Plan'
+      : `${number2.format(Math.abs(m.hoursVariance))} h offen`;
+    const cells = [
+      { label: 'Angebots-Budget', value: euro.format(project.budget), hint: `${euro.format(project.hourlyRate)} / h intern` },
+      {
+        label: 'Kosten verbraucht',
+        value: euro.format(m.totalCost),
+        hint: `Personal ${euro.format(m.laborCost)} · Material ${euro.format(m.materialCost)}`
+      },
+      {
+        label: 'Marge',
+        value: euro.format(m.marginEuro),
+        hint: `${percent1.format(m.marginPercent)} % vom Budget`,
+        tone: m.marginEuro < 0 ? 'negative' : 'positive'
+      },
+      {
+        label: 'Stunden',
+        value: `${number2.format(m.hoursLogged)} / ${number2.format(project.plannedHours)} h`,
+        hint: hourHint,
+        tone: m.overPlannedHours ? 'negative' : null
+      }
     ];
-    for (const [label, value] of rows) {
-      const row = el('div', 'fact');
-      row.append(el('dt', null, label));
-      row.append(el('dd', null, value));
-      facts.append(row);
+    for (const cell of cells) {
+      const item = el('div', 'metric');
+      item.append(el('dt', null, cell.label));
+      const dd = el('dd');
+      dd.append(el('span', `metric-value${cell.tone ? ` is-${cell.tone}` : ''}`, cell.value));
+      dd.append(el('span', 'metric-hint', cell.hint));
+      item.append(dd);
+      metricsGrid.append(item);
     }
-    card.append(facts);
+    card.append(metricsGrid);
 
+    // Hinweis „Stunden über Plan“
+    if (m.overPlannedHours) {
+      card.append(el(
+        'p',
+        'warn-row',
+        `Stunden über Plan: ${number2.format(m.hoursLogged)} h gebucht statt ${number2.format(project.plannedHours)} h (+${number2.format(m.hoursVariance)} h).`
+      ));
+    }
+
+    // Aktionen
     const actions = el('div', 'project-actions');
-    const captureButton = el('button', 'btn btn-accent btn-sm', 'Stunden / Material erfassen');
+
+    const captureButton = el('button', 'btn btn-accent btn-sm', 'Erfassen');
     captureButton.type = 'button';
     captureButton.addEventListener('click', () => openCapture(project.id));
-    actions.append(captureButton);
+
+    const detailsButton = el('button', 'btn btn-ghost btn-sm', detailsOpen ? 'Details ausblenden' : 'Details');
+    detailsButton.type = 'button';
+    detailsButton.setAttribute('aria-expanded', String(detailsOpen));
+    detailsButton.addEventListener('click', () => toggleDetails(project.id));
+
+    const csvLink = el('a', 'btn btn-ghost btn-sm', 'CSV');
+    csvLink.href = `/api/projects/${project.id}/export.csv`;
+    csvLink.setAttribute('download', '');
+
+    actions.append(captureButton, detailsButton, csvLink);
     card.append(actions);
+
+    // Detailbereich (Buchungen + Storno)
+    const details = el('div', 'project-details');
+    details.hidden = !detailsOpen;
+    card.append(details);
+    if (detailsOpen) {
+      loadDetails(project.id, details);
+    }
 
     return card;
   }
+
+  function toggleDetails(projectId) {
+    if (state.openDetails.has(projectId)) {
+      state.openDetails.delete(projectId);
+    } else {
+      state.openDetails.add(projectId);
+    }
+    renderProjects();
+  }
+
+  async function loadDetails(projectId, container) {
+    container.replaceChildren(el('p', 'muted small', 'Buchungen werden geladen …'));
+    try {
+      const detail = await api(`/api/projects/${projectId}`);
+      renderDetails(container, detail);
+    } catch (error) {
+      container.replaceChildren(el('p', 'error-box', error.message));
+    }
+  }
+
+  function renderDetails(container, detail) {
+    container.replaceChildren();
+
+    const split = el('dl', 'detail-split');
+    const rows = [
+      ['Personalkosten', euro.format(detail.metrics.laborCost)],
+      ['Materialkosten', euro.format(detail.metrics.materialCost)],
+      ['Buchungen', number2.format(detail.entries.length)]
+    ];
+    for (const [label, value] of rows) {
+      const item = el('div');
+      item.append(el('dt', null, label));
+      item.append(el('dd', null, value));
+      split.append(item);
+    }
+    container.append(split);
+
+    container.append(el('h3', 'detail-title', `Buchungen (${detail.entries.length})`));
+
+    if (detail.entries.length === 0) {
+      container.append(el('p', 'muted small', 'Noch keine Buchungen auf dieser Baustelle.'));
+      return;
+    }
+
+    const list = el('ul', 'entry-list');
+    for (const entry of detail.entries) {
+      const li = el('li', 'entry');
+      const isTime = entry.kind === 'Time';
+      li.append(el('span', `entry-kind entry-kind-${isTime ? 'time' : 'material'}`, isTime ? 'Zeit' : 'Material'));
+
+      const main = el('div', 'entry-main');
+      main.append(el('span', 'entry-title', entry.note ? `${entry.employee} · ${entry.note}` : entry.employee));
+      main.append(el('span', 'entry-meta', dateTime.format(new Date(entry.createdAt))));
+      li.append(main);
+
+      const amountText = isTime
+        ? `${number2.format(entry.hours)} h · ${euro.format(entry.amount)}`
+        : euro.format(entry.amount);
+      li.append(el('span', 'entry-amount', amountText));
+
+      const remove = el('button', 'btn btn-danger btn-sm', 'Stornieren');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `Buchung von ${entry.employee} stornieren`);
+      remove.addEventListener('click', () => stornoEntry(entry, detail));
+      li.append(remove);
+
+      list.append(li);
+    }
+    container.append(list);
+  }
+
+  async function stornoEntry(entry, detail) {
+    const label = entry.kind === 'Time'
+      ? `${number2.format(entry.hours)} h von ${entry.employee}`
+      : `${euro.format(entry.amount)} von ${entry.employee}`;
+    if (!window.confirm(`Buchung „${label}“ auf „${detail.name}“ wirklich stornieren?`)) {
+      return;
+    }
+
+    try {
+      await api(`/api/entries/${entry.id}`, { method: 'DELETE' });
+      showToast(`Buchung storniert (${label}).`, 'info');
+      await loadProjects();
+    } catch (error) {
+      showToast(error.message, 'error');
+    }
+  }
+
+  // ------------------------------------------------------------------ Toolbar
+
+  $('#print-dashboard').addEventListener('click', () => window.print());
+
+  $('#refresh-dashboard').addEventListener('click', async () => {
+    await loadProjects();
+    showToast('Daten aktualisiert.', 'info');
+  });
+
+  $('#reset-demo').addEventListener('click', async () => {
+    if (!window.confirm('Alle Baustellen und Buchungen löschen und die drei Demo-Baustellen (Grün, Gelb, Rot) neu anlegen?')) {
+      return;
+    }
+    try {
+      await api('/api/demo/reset', { method: 'POST' });
+      state.openDetails.clear();
+      await loadProjects();
+      showToast('Demo-Daten neu geladen: Grün, Gelb und Rot.', 'success');
+    } catch (error) {
+      showToast(error.message, 'error');
+    }
+  });
 
   // ------------------------------------------------------------------ Erfassen
 
@@ -522,7 +726,7 @@
         : updated.metrics.trafficLight === 'Yellow' ? 'warn' : 'error';
 
       showToast(
-        `Gebucht: ${amountText} auf „${updated.name}“. Ampel: ${trafficWord(updated.metrics.trafficLight)} – ${percent1.format(updated.metrics.costRatioPercent)} % vom Budget.`,
+        `Gebucht: ${amountText} auf „${updated.name}“. Ampel: ${lightWord(updated.metrics.trafficLight)} – ${percent1.format(updated.metrics.costRatioPercent)} % vom Budget.`,
         tone
       );
 
@@ -613,8 +817,17 @@
 
   // ------------------------------------------------------------------ Start
 
+  const printDate = $('#print-date');
+  if (printDate) {
+    printDate.textContent = `Stand: ${dateTime.format(new Date())} · Alle Beträge netto in Euro.`;
+  }
+
   window.addEventListener('hashchange', applyHash);
   highlightHourChip();
   applyHash();
-  loadProjects();
+
+  const initialLoad = loadProjects();
+  if (new URLSearchParams(window.location.search).get('print') === '1') {
+    initialLoad.then(() => window.setTimeout(() => window.print(), 400));
+  }
 })();

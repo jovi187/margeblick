@@ -20,6 +20,11 @@
   </header>
 
   <main class="app-main">
+    <div class="print-only print-head">
+      <h1>Margeblick – Nachkalkulation</h1>
+      <p id="print-date"></p>
+    </div>
+
     <!-- ============================== Dashboard ============================== -->
     <section id="view-dashboard" class="view" aria-labelledby="dashboard-title">
       <div class="view-head">
@@ -31,6 +36,13 @@
       </div>
 
       <dl class="summary-grid" id="summary" aria-label="Gesamtübersicht" hidden></dl>
+
+      <div class="toolbar" id="dashboard-toolbar" hidden>
+        <a class="btn btn-ghost btn-sm" href="/api/export.csv" download>Alle als CSV</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="print-dashboard">Drucken</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="refresh-dashboard">Aktualisieren</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="reset-demo">Demo zurücksetzen</button>
+      </div>
 
       <div id="project-list" class="project-list" aria-live="polite"></div>
 
