@@ -12,8 +12,8 @@ Stand: 2026-12-25 · Verantwortlich für die Übersicht: CEO Agent
 | 3 | Blacklist-/PLZ-Prüfung, Lead-Recherche (10–15 Betriebe), Pain Points | Market Researcher Agent | `leads.md` (lokal, `.gitignore` – 14 Leads + 1 Reserve, alle Quellen geprüft) | ✅ Erledigt |
 | 4 | MVP-Scope, Spezifikation, GitHub Issues | Product Manager Agent | `docs/requirements.md` (PR #1), Issues #2–#7 | ✅ Erledigt |
 | 5 | MVP-Entwicklung über Branches & PRs: Kalkulations-Kern + Unit-Tests, Baustellen-Anlage, 10-Sekunden-Erfassung, Live-Ampel/CSV/Druck, Landingpage/Pricing | Coding Agent | `/src`, `/tests`, PRs #8–#12 | ✅ Erledigt |
-| 6 | QA: Berechnungslogik, API/UI-Smoke-Tests, Ausschluss-Regeln, Git-Historie/Security | QA Agent | `docs/qa-report.md` (PR #13) | ✅ Erledigt |
-| 7 | Resume-ready `README.md` (ohne Lead-Daten) | CEO + Coding Agent | `README.md` (PR #13) | ✅ Erledigt |
+| 6 | QA: Berechnungslogik, API/UI-Smoke-Tests, Ausschluss-Regeln, Git-Historie/Security | QA Agent | `docs/qa-report.md` (PR #15) | ✅ Erledigt |
+| 7 | Resume-ready `README.md` (ohne Lead-Daten) | CEO + Coding Agent | `README.md` (PR #15, KI-Badge/KI-Hinweis aus PR #14) | ✅ Erledigt |
 | 8 | Individuelle Erstansprachen als Entwurf (max. 4–5 Sätze), keine E-Mails, keine Follow-ups | Sales Agent | `outreach-drafts.md` (lokal, `[WARTE AUF FREIGABE]`, 14 Entwürfe) | ✅ Erledigt |
 | 9 | Abschlussübersicht & Übergabe | CEO Agent | `status.md`, Abschlussbericht | ✅ Erledigt |
 
@@ -74,7 +74,9 @@ Stand: 2026-12-25 · Verantwortlich für die Übersicht: CEO Agent
       keine externen Ressourcen, kein Skript, keine Tracker; statische Prüfung (Tag-Balance, IDs, CSS-Klammern) OK.
 
 ### 2026-12-25 · Schritt 6–9 – QA, README, Outreach, Abschluss
-- [x] **Issue #7 · QA & README** (Branch `docs/7-qa-and-readme`, PR #13):
+- [x] **Issue #13 · KI-Kennzeichnung im README** (Branch `docs/ai-badge`, PR #14 gemergt `5be89d8`, parallel ergänzt):
+      AI-assisted-Badge und KI-Hinweis im README; beim Merge von PR #15 in die neue README übernommen.
+- [x] **Issue #7 · QA & README** (Branch `docs/7-qa-and-readme`, PR #15):
       - `dotnet build` 0 Warnungen / 0 Fehler; `dotnet test` 78/78 grün.
       - End-to-End-Smoke gegen frische DB (`qa.db`): `/` 200 (Landingpage mit 79/109/149 €), `/app.html` 200,
         Anlegen `1000,50` + Default-Satz 45,00 → 201; 4 h → Grün 18,0 %; Material 630,50 → Gelb 81,0 %;

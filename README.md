@@ -1,6 +1,10 @@
+![AI-assisted](https://img.shields.io/badge/%F0%9F%A4%96%20AI--assisted-KI--gest%C3%BCtzt-6e40c9?style=flat-square)
+
 # Margeblick
 
 **Die 10-Sekunden-Nachkalkulation für kleine Handwerksbetriebe in Österreich.**
+
+> **KI-Hinweis:** Dieses Projekt wurde mit KI-Unterstützung erstellt und weiterentwickelt (KI-Coding-Agenten, u. a. Freebuff und GitHub Copilot). Code, Tests und Dokumentation sind KI-generiert und geprüft.
 
 Margeblick beantwortet eine Frage: *Verdient dieser Auftrag noch Geld?* Angebots-Budget und geplante Stunden pro Baustelle anlegen, Arbeitsstunden und Material mobil in wenigen Sekunden buchen – und live auf einer Grün/Gelb/Rot-Ampel sehen, ob die Marge hält.
 
@@ -106,7 +110,7 @@ Margeblick.sln
 
 ## Schnellstart
 
-Voraussetzung: [.NET SDK 9](https://dotnet.microsoft.com/) (getestet mit 9.0.304, Windows/macOS/Linux).
+Voraussetzung: .NET SDK 9 (getestet mit 9.0.304, Windows/macOS/Linux).
 
 ```bash
 dotnet run --project src/Margeblick.Api

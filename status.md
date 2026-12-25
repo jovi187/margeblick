@@ -22,8 +22,8 @@ Stand: 2026-12-25 · CEO Agent · **Status: MVP abgeschlossen (Pilot-reif nach m
 | 10-Sekunden-Erfassung | Stunden/Material mobil, Schnellwahl, Stepper, `localStorage`, Toast, Storno | PR #10, Issue #4 |
 | Live-Ampel & Nachkalkulation | Dashboard, Detailansicht, CSV (Excel-de-AT), Druckansicht, Demo-Reset | PR #11, Issue #5 |
 | Landingpage & Pricing | Held, Problem, Ablauf, Ampel, Preistabelle 79–149 €, FAQ, CTA; ohne Tracker/externe Ressourcen | PR #12, Issue #6 |
-| QA & Security | Build, Tests, End-to-End-Smoke, Repo-Scans, Ausschlussregeln geprüft | `docs/qa-report.md` (PR #13, Issue #7) |
-| README | Resume-ready Projektbeschreibung ohne Lead-Daten | `README.md` (PR #13) |
+| QA & Security | Build, Tests, End-to-End-Smoke, Repo-Scans, Ausschlussregeln geprüft | `docs/qa-report.md` (PR #15, Issue #7) |
+| README | Resume-ready Projektbeschreibung ohne Lead-Daten, inkl. KI-Badge und KI-Hinweis | `README.md` (PR #15, KI-Hinweis aus PR #14) |
 | Lead-Recherche | 14 Haupt-Leads + 1 Reserve (OÖ, Steiermark, Salzburg, Tirol, Kärnten), E-Mails manuell verifiziert | `leads.md` (**lokal**, `.gitignore`) |
 | Erstansprachen | 14 individuelle Entwürfe, `[WARTE AUF FREIGABE]`, kein Versand, keine Follow-ups | `outreach-drafts.md` (**lokal**, `.gitignore`) |
 
@@ -36,7 +36,8 @@ Stand: 2026-12-25 · CEO Agent · **Status: MVP abgeschlossen (Pilot-reif nach m
 | #4 | 10-Sekunden-Erfassung: Stunden und Material mobil buchen | #10 | ✅ gemerged |
 | #5 | Live-Ampel, Nachkalkulation, CSV-Export und Druckansicht | #11 | ✅ gemerged |
 | #6 | Landingpage mit Preistabelle (79–149 €/Monat) | #12 | ✅ gemerged |
-| #7 | QA, Security, Ausschlussregeln, README | #13 | ✅ gemerged |
+| #7 | QA, Security, Ausschlussregeln, README | #15 | ✅ gemerged |
+| #13 | KI-Kennzeichnung im README (AI-assisted Badge) | #14 | ✅ gemerged (parallel ergänzt) |
 | – | Konzept, Requirements, Projektstruktur | #1 | ✅ gemerged |
 
 ## Geprüft (Kurzfassung)
