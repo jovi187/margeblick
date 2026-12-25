@@ -1,0 +1,51 @@
+# ---------------------------------------------------------------------------
+# PRIVAT – NIEMALS COMMITTEN (Lead-Daten und Outreach-Entwürfe bleiben lokal)
+# ---------------------------------------------------------------------------
+leads.md
+outreach-drafts.md
+
+# ---------------------------------------------------------------------------
+# Secrets / Zugangsdaten
+# ---------------------------------------------------------------------------
+.env
+.env.*
+*.env
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.pem
+*.key
+
+# ---------------------------------------------------------------------------
+# .NET Build-Ausgaben
+# ---------------------------------------------------------------------------
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# ---------------------------------------------------------------------------
+# Laufzeitdaten (SQLite-Datenbank, lokale Demo-Daten)
+# ---------------------------------------------------------------------------
+*.db
+*.db-shm
+*.db-wal
+data/
+src/Margeblick.Api/wwwroot/uploads/
+
+# ---------------------------------------------------------------------------
+# Betriebssystem / IDE / Editor
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
