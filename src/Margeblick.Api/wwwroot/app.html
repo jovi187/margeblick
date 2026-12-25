@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Margeblick – die 10-Sekunden-Nachkalkulation für Handwerksbetriebe.">
+  <title>Margeblick – Baustellenübersicht</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-body">
+  <header class="app-header">
+    <a class="brand" href="index.html" aria-label="Margeblick Startseite">
+      <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
+      <span class="brand-text">Marge<span>blick</span></span>
+    </a>
+    <span class="mvp-badge" title="MVP: keine Anmeldung, keine Zahlungsabwicklung">MVP-Demo</span>
+  </header>
+
+  <main class="app-main">
+    <section id="view-dashboard" class="view" aria-labelledby="dashboard-title">
+      <div class="view-head">
+        <div>
+          <h1 id="dashboard-title">Baustellen</h1>
+          <p class="muted">Budget, Stunden und Marge auf einen Blick.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="open-project-dialog">+ Neuer Auftrag</button>
+      </div>
+
+      <dl class="summary-grid" id="summary" aria-label="Gesamtübersicht" hidden></dl>
+
+      <div id="project-list" class="project-list" aria-live="polite"></div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <h2>Noch keine Baustelle</h2>
+        <p>Lege den ersten Auftrag an: Projektname, Angebots-Budget und geplante Stunden genügen.</p>
+        <button type="button" class="btn btn-primary" id="empty-create">Ersten Auftrag anlegen</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="project-dialog" class="dialog" aria-labelledby="project-dialog-title">
+    <form id="project-form" class="form" novalidate>
+      <div class="dialog-head">
+        <h2 id="project-dialog-title">Neuer Auftrag</h2>
+        <button type="button" class="icon-btn" id="close-project-dialog" aria-label="Dialog schließen">×</button>
+      </div>
+      <p class="muted small">Budget und geplante Stunden kommen aus dem Angebot. Der interne Stundensatz ist Ihr Kostenverrechnungssatz (Lohn + Nebenkosten + Gemeinkosten).</p>
+
+      <div class="field">
+        <label for="project-name">Projektname *</label>
+        <input id="project-name" name="name" type="text" maxlength="80" required autocomplete="off" placeholder="z. B. Badsanierung Huber">
+        <p class="field-error" data-error-for="name" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="project-customer">Kunde (optional)</label>
+        <input id="project-customer" name="customer" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Familie Huber">
+        <p class="field-error" data-error-for="customer" role="alert"></p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="project-budget">Angebots-Budget (€) *</label>
+          <input id="project-budget" name="budget" type="text" inputmode="decimal" required autocomplete="off" placeholder="4500,00">
+          <p class="field-error" data-error-for="budget" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="project-hours">Geplante Stunden *</label>
+          <input id="project-hours" name="plannedHours" type="text" inputmode="decimal" required autocomplete="off" placeholder="60">
+          <p class="field-error" data-error-for="plannedHours" role="alert"></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="project-rate">Interner Stundensatz (€/h) *</label>
+        <input id="project-rate" name="hourlyRate" type="text" inputmode="decimal" required autocomplete="off" value="45,00">
+        <p class="field-error" data-error-for="hourlyRate" role="alert"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="cancel-project-dialog">Abbrechen</button>
+        <button type="submit" class="btn btn-primary" id="submit-project">Auftrag anlegen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
