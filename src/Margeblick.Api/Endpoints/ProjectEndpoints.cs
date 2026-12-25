@@ -1,5 +1,6 @@
 using Margeblick.Api.Contracts;
 using Margeblick.Api.Data;
+using Margeblick.Api.Services;
 using Margeblick.Api.Support;
 using Margeblick.Core.Calculation;
 using Margeblick.Core.Models;
@@ -15,28 +16,7 @@ public static class ProjectEndpoints
         var group = app.MapGroup("/api");
 
         group.MapGet("/projects", (SqliteRepository repository) =>
-        {
-            var projects = repository.GetAllProjects();
-            var entriesByProject = repository
-                .GetAllEntries()
-                .GroupBy(entry => entry.ProjectId)
-                .ToDictionary(group => group.Key, group => (IReadOnlyList<CostEntry>)group.ToList());
-
-            var items = projects
-                .Select(project =>
-                {
-                    var entries = entriesByProject.TryGetValue(project.Id, out var list) ? list : Array.Empty<CostEntry>();
-                    var metrics = MarginCalculator.Calculate(project, entries);
-                    return ProjectResponse.From(project, metrics);
-                })
-                .OrderBy(item => SeverityRank(item.Metrics.TrafficLight))
-                .ThenByDescending(item => item.CreatedAt)
-                .ThenByDescending(item => item.Id)
-                .ToList();
-
-            var summary = MarginCalculator.Summarize(items.Select(item => item.Metrics));
-            return Results.Ok(new ProjectListResponse(items, summary));
-        });
+            Results.Ok(ProjectReports.BuildList(repository)));
 
         group.MapGet("/projects/{id:long}", (long id, SqliteRepository repository) =>
         {
@@ -111,11 +91,4 @@ public static class ProjectEndpoints
             errors.TryAdd(field, message);
         }
     }
-
-    private static int SeverityRank(TrafficLight light) => light switch
-    {
-        TrafficLight.Red => 0,
-        TrafficLight.Yellow => 1,
-        _ => 2
-    };
 }

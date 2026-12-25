@@ -736,6 +736,184 @@ a {
   .capture-projects { grid-template-columns: 1fr 1fr; }
 }
 
+/* --------------------------------------------------------------- Toolbar */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+/* --------------------------------------------------------------- Ampel & Nachkalkulation */
+
+.project-card { border-left: 6px solid var(--line); }
+.project-card.light-green { border-left-color: var(--green); }
+.project-card.light-yellow { border-left-color: #e0a800; }
+.project-card.light-red { border-left-color: var(--red); }
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.light-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.light-dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(24, 36, 43, 0.07);
+}
+
+.light-dot-green { background: var(--green); }
+.light-dot-yellow { background: #e0a800; }
+.light-dot-red { background: var(--red); }
+
+.light-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.light-label { font-weight: 700; font-size: 0.95rem; }
+.light-sub { font-size: 0.8rem; color: var(--muted); }
+
+.light-badge {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.light-badge-green { background: var(--green-soft); color: #14663c; }
+.light-badge-yellow { background: var(--amber-soft); color: #7c4f00; }
+.light-badge-red { background: var(--red-soft); color: #8f2222; }
+
+.project-titles { margin-bottom: 0.55rem; }
+
+.progress {
+  height: 10px;
+  margin-bottom: 0.9rem;
+  border-radius: 999px;
+  background: #ece7dc;
+  overflow: hidden;
+}
+
+.progress-fill { display: block; height: 100%; border-radius: 999px; }
+.progress-green { background: var(--green); }
+.progress-yellow { background: #e0a800; }
+.progress-red { background: var(--red); }
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 0.9rem;
+  margin: 0;
+}
+
+.metric dt { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.metric dd { margin: 0.1rem 0 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.metric-value { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
+.metric-value.is-positive { color: var(--green); }
+.metric-value.is-negative { color: var(--red); }
+.metric-hint { font-size: 0.76rem; color: var(--muted); }
+
+.warn-row {
+  margin-top: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--amber-soft);
+  color: #6f4700;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.project-card.light-red .warn-row { background: var(--red-soft); color: #8f2222; }
+
+.project-actions { align-items: center; }
+
+.project-details {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.95rem;
+  padding-top: 0.95rem;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.detail-split {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.detail-split dt { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.detail-split dd { margin: 0.1rem 0 0; font-weight: 700; font-size: 0.95rem; }
+.detail-title { font-size: 0.95rem; }
+
+.entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.35rem 0.6rem;
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.entry-kind {
+  display: inline-grid;
+  place-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.entry-kind-time { background: #e3eef8; color: #1c4b78; }
+.entry-kind-material { background: #f1e8d8; color: #6b4a17; }
+.entry-main { display: flex; flex-direction: column; min-width: 0; }
+.entry-title { font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
+.entry-meta { font-size: 0.76rem; color: var(--muted); }
+.entry-amount { font-weight: 700; font-size: 0.88rem; white-space: nowrap; text-align: right; }
+
+.entry .btn-danger {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-height: 34px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.print-only { display: none; }
+
+@media (min-width: 720px) {
+  .metrics-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .entry { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .entry .btn-danger { grid-column: auto; }
+}
+
 /* --------------------------------------------------------------- Responsive */
 
 @media (min-width: 720px) {
@@ -749,6 +927,57 @@ a {
   .project-facts { grid-template-columns: 1fr; }
   .fact { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
   .fact dd { margin: 0; }
+}
+
+/* --------------------------------------------------------------- Druckansicht */
+
+.print-head h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+.print-head p { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
+
+@media print {
+  @page { margin: 14mm; }
+
+  body { background: #fff; font-size: 11pt; }
+
+  .app-header,
+  .app-nav,
+  .toolbar,
+  .project-actions,
+  .project-details,
+  .toast-region,
+  .dialog,
+  .view-head .btn,
+  .empty-state .btn { display: none !important; }
+
+  .app-main { width: 100%; max-width: none; padding: 0; }
+  .print-only { display: block; }
+  .view-head { margin-bottom: 0.6rem; }
+
+  .summary-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .summary-tile,
+  .project-card {
+    box-shadow: none;
+    border: 1px solid #b9b2a4;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .project-list { gap: 0.6rem; }
+  .project-card { padding: 0.7rem 0.8rem; border-radius: 10px; }
+
+  .progress,
+  .light-dot,
+  .light-badge {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  a { color: inherit; text-decoration: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
