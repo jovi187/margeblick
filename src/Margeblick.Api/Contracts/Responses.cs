@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Margeblick.Core.Calculation;
 using Margeblick.Core.Models;
@@ -7,15 +8,29 @@ namespace Margeblick.Api.Contracts;
 /// <summary>JSON-Body für POST /api/projects. Zahlen werden tolerant gelesen (Zahl oder Text mit Komma/Punkt).</summary>
 public sealed class CreateProjectRequest
 {
-    public System.Text.Json.JsonElement Name { get; set; }
+    public JsonElement Name { get; set; }
 
-    public System.Text.Json.JsonElement Customer { get; set; }
+    public JsonElement Customer { get; set; }
 
-    public System.Text.Json.JsonElement Budget { get; set; }
+    public JsonElement Budget { get; set; }
 
-    public System.Text.Json.JsonElement PlannedHours { get; set; }
+    public JsonElement PlannedHours { get; set; }
 
-    public System.Text.Json.JsonElement HourlyRate { get; set; }
+    public JsonElement HourlyRate { get; set; }
+}
+
+/// <summary>JSON-Body für POST /api/projects/{id}/entries. Zahlen werden tolerant gelesen (Zahl oder Text mit Komma/Punkt).</summary>
+public sealed class CreateEntryRequest
+{
+    public JsonElement Kind { get; set; }
+
+    public JsonElement Employee { get; set; }
+
+    public JsonElement Hours { get; set; }
+
+    public JsonElement Amount { get; set; }
+
+    public JsonElement Note { get; set; }
 }
 
 /// <summary>Baustelle inklusive Kennzahlen aus dem Kalkulations-Kern.</summary>
@@ -47,6 +62,9 @@ public sealed record EntryResponse(
     public static EntryResponse From(CostEntry entry) =>
         new(entry.Id, entry.ProjectId, entry.Kind.ToString(), entry.Employee, entry.Hours, entry.Amount, entry.Note, entry.CreatedAt);
 }
+
+/// <summary>Antwort auf eine neue Buchung: die Buchung und die Baustelle mit frisch berechneter Ampel.</summary>
+public sealed record EntryCreatedResponse(EntryResponse Entry, ProjectResponse Project);
 
 /// <summary>GET /api/projects/{id}: Baustelle mit Kennzahlen und allen Buchungen (neueste zuerst).</summary>
 public sealed record ProjectDetailResponse(

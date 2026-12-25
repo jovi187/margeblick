@@ -41,6 +41,7 @@ app.UseStaticFiles();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 app.MapProjectEndpoints();
+app.MapEntryEndpoints();
 
 app.Run();
 
