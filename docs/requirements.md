@@ -10,13 +10,13 @@ Es umfasst maximal drei Kernfunktionen, dazu eine Landingpage mit Preistabelle:
 
 | # | Kernfunktion | GitHub Issue |
 | :--- | :--- | :--- |
-| K1 | Auftrags-/Baustellen-Anlage | #2 |
-| K2 | 10-Sekunden-Erfassung (mobile-first) | #3 |
-| K3 | Live-Ampel & Nachkalkulation inkl. CSV-Export und Druckansicht | #4 |
-| – | Landingpage mit Preistabelle (79–149 €/Monat) | #5 |
+| K1 | Auftrags-/Baustellen-Anlage | #3 |
+| K2 | 10-Sekunden-Erfassung (mobile-first) | #4 |
+| K3 | Live-Ampel & Nachkalkulation inkl. CSV-Export und Druckansicht | #5 |
+| – | Landingpage mit Preistabelle (79–149 €/Monat) | #6 |
 
-Berechnungsgrundlage (Kalkulations-Kern + Unit-Tests): Issue #1.
-QA, Security und Dokumentation: Issue #6.
+Berechnungsgrundlage (Kalkulations-Kern + Unit-Tests): Issue #2.
+QA, Security und Dokumentation: Issue #7.
 
 **Bewusst nicht im MVP:** Login, Rollen und Rechte, Multi-Tenant-Betriebe, Zahlungsabwicklung, E-Mail-Versand,
 Angebotserstellung, Aufmaß, Plantafel, Belegerfassung per Foto, Offline-Modus, mitarbeiterspezifische
@@ -47,7 +47,7 @@ ist als Roadmap-Punkt vorgemerkt und wird in der App offen als MVP-Einschränkun
 | Kostenquote | Gesamtkosten / Angebots-Budget |
 | Marge (€) | Angebots-Budget − Gesamtkosten |
 | Marge (%) | Marge (€) / Angebots-Budget × 100 |
-| Ampel | **Grün:** Kostenquote ≤ 80 % · **Gelb:** > 80 % bis ≤ 100 % · **Rot:** > 100 % |
+| Ampel | **Grün:** Kostenquote ≤ 80 % · **Gelb:** > 80 % bis ≤ 100 % · **Rot:** > 100 %. Maßgeblich ist die auf 1 Nachkommastelle gerundete Kostenquote (80,0 % = Grün, 80,1 % = Gelb, 100,0 % = Gelb, 100,1 % = Rot) |
 | Stunden über Plan | Hinweis, wenn gebuchte Stunden > geplante Stunden |
 | Rundung | Geldbeträge: `decimal`, kaufmännisch auf 2 Nachkommastellen; Prozentwerte: 1 Nachkommastelle |
 
@@ -61,7 +61,7 @@ Baustelle „Badsanierung Huber“: Budget 4.500,00 €, geplante Stunden 60,0 h
 | Material 1.650,00 € | Gesamtkosten 3.450,00 €, Quote 76,7 %, Marge 1.050,00 € (23,3 %), **Grün** |
 | 8,5 h (Mitarbeiter B) | Personalkosten 2.182,50 €, Gesamtkosten 3.832,50 €, Quote 85,2 %, Marge 667,50 € (14,8 %), **Gelb** |
 
-## 4. Kernfunktion K1 – Auftrags-/Baustellen-Anlage (Issue #2)
+## 4. Kernfunktion K1 – Auftrags-/Baustellen-Anlage (Issue #3)
 
 **Eingaben**
 
@@ -82,7 +82,7 @@ Baustelle „Badsanierung Huber“: Budget 4.500,00 €, geplante Stunden 60,0 h
 - [ ] Die Baustelle erscheint sofort im Dashboard und bleibt nach einem Neustart des Servers erhalten (SQLite).
 - [ ] Zahlen mit Komma (`4500,50`) und Punkt (`1234.5`) werden akzeptiert.
 
-## 5. Kernfunktion K2 – 10-Sekunden-Erfassung (Issue #3)
+## 5. Kernfunktion K2 – 10-Sekunden-Erfassung (Issue #4)
 
 **Ablauf (mobile-first, eine Ansicht „Erfassen“)**
 
@@ -117,7 +117,7 @@ unter 10 Sekunden – ohne Tastatur.
 - Fehlbuchung stornieren: `DELETE /api/entries/{id}` (Chef, in der Detailansicht) → HTTP 204; unbekannte
   ID → HTTP 404. Die Kennzahlen werden sofort neu berechnet.
 
-## 6. Kernfunktion K3 – Live-Ampel & Nachkalkulation (Issue #4)
+## 6. Kernfunktion K3 – Live-Ampel & Nachkalkulation (Issue #5)
 
 **Dashboard (Startansicht der App)**
 
@@ -152,7 +152,7 @@ unter 10 Sekunden – ohne Tastatur.
   aus und zeigt eine saubere Übersicht (Titel, Datum, Kennzahlen je Baustelle, optional Buchungsliste).
 - Alternative direkte URL: `app.html?print=1` öffnet die App im Druckmodus.
 
-## 7. Landingpage mit Preistabelle (Issue #5)
+## 7. Landingpage mit Preistabelle (Issue #6)
 
 - `index.html` (öffentlich, ohne Login): Held mit Claim, Problem, 3 Kernfunktionen, Ampel-Erklärung,
   Preistabelle (Basis 79 €, Team 109 €, Pro 149 €; Preis pro Betrieb und Monat, netto; 14 Tage kostenlos;
@@ -259,9 +259,9 @@ CREATE INDEX IF NOT EXISTS ix_entries_project ON entries(project_id);
 
 | Issue | Titel | PR-Branch |
 | :--- | :--- | :--- |
-| #1 | Kalkulations-Kern mit Unit-Tests (Ampel, Marge, CSV) | `feature/1-calculation-core` |
-| #2 | Baustellen-Anlage: API, SQLite und Formular | `feature/2-project-management` |
-| #3 | 10-Sekunden-Erfassung: Stunden und Material mobil buchen | `feature/3-mobile-capture` |
-| #4 | Live-Ampel, Nachkalkulation, CSV-Export und Druckansicht | `feature/4-live-dashboard` |
-| #5 | Landingpage mit Preistabelle (79–149 €/Monat) | `feature/5-landing-pricing` |
-| #6 | QA, Security-/Ausschlussprüfung und resume-ready README | `docs/6-qa-and-readme` |
+| #2 | Kalkulations-Kern mit Unit-Tests (Ampel, Marge, CSV) | `feature/2-calculation-core` |
+| #3 | Baustellen-Anlage: API, SQLite und Formular | `feature/3-project-management` |
+| #4 | 10-Sekunden-Erfassung: Stunden und Material mobil buchen | `feature/4-mobile-capture` |
+| #5 | Live-Ampel, Nachkalkulation, CSV-Export und Druckansicht | `feature/5-live-dashboard` |
+| #6 | Landingpage mit Preistabelle (79–149 €/Monat) | `feature/6-landing-pricing` |
+| #7 | QA, Security- und Ausschlussregel-Prüfung und resume-ready README | `docs/7-qa-and-readme` |
