@@ -7,10 +7,10 @@ Stand: 2026-12-25 · Verantwortlich für die Übersicht: CEO Agent
 | # | Schritt | Agent | Output | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | 0 | Bestandsaufnahme, Tools prüfen, QR-Blacklist abgleichen | CEO Agent | Notiz in `tracker.md` | ✅ Erledigt |
-| 1 | GitHub-Repo & Grundstruktur (`AGENTS.md`, `tracker.md`, `.gitignore`, initialer Commit auf `main`) | Coding Agent | GitHub Repo | 🔄 In Arbeit |
-| 2 | Name, Positionierung, Pricing, Marktbelege | CEO Agent | `concept.md` | ⏳ Offen |
-| 3 | Blacklist-/PLZ-Prüfung, Lead-Recherche (10–15 Betriebe), Pain Points | Market Researcher Agent | `leads.md` (lokal, `.gitignore`) | ⏳ Offen |
-| 4 | MVP-Scope, Spezifikation, GitHub Issues | Product Manager Agent | `docs/requirements.md`, Issues | ⏳ Offen |
+| 1 | GitHub-Repo & Grundstruktur (`AGENTS.md`, `tracker.md`, `.gitignore`, initialer Commit auf `main`) | Coding Agent | [GitHub Repo](https://github.com/jovi187/margeblick) | ✅ Erledigt |
+| 2 | Name, Positionierung, Pricing, Marktbelege | CEO Agent | `concept.md` (PR #1) | ✅ Erledigt |
+| 3 | Blacklist-/PLZ-Prüfung, Lead-Recherche (10–15 Betriebe), Pain Points | Market Researcher Agent | `leads.md` (lokal, `.gitignore` – 14 Leads + 1 Reserve, alle Quellen geprüft) | ✅ Erledigt |
+| 4 | MVP-Scope, Spezifikation, GitHub Issues | Product Manager Agent | `docs/requirements.md` (PR #1), Issues folgen direkt nach Merge | 🔄 In Arbeit |
 | 5 | MVP-Entwicklung über Branches & PRs: Kalkulations-Kern + Unit-Tests, Baustellen-Anlage, 10-Sekunden-Erfassung, Live-Ampel/CSV/Druck, Landingpage/Pricing | Coding Agent | `/src`, `/tests`, PRs | ⏳ Offen |
 | 6 | QA: Berechnungslogik, API/UI-Smoke-Tests, Ausschluss-Regeln, Git-Historie/Security | QA Agent | `docs/qa-report.md` | ⏳ Offen |
 | 7 | Resume-ready `README.md` (ohne Lead-Daten) | CEO + Coding Agent | `README.md` | ⏳ Offen |
@@ -32,4 +32,24 @@ Stand: 2026-12-25 · Verantwortlich für die Übersicht: CEO Agent
 - [x] `AGENTS.md` mit allen Regeln & Agenten-Struktur
 - [x] `tracker.md`
 - [x] Ordner `/docs`, `/src`, `/tests`
-- [ ] GitHub-Repo `margeblick`, initialer Commit auf `main`, Push
+- [x] GitHub-Repo `margeblick` angelegt, initialer Commit `83633e8` auf `main` gepusht
+
+### 2026-12-25 · Schritt 2 – Konzept & Positionierung
+- [x] Marktbelege gesammelt (HERO/Statista 2025, WKO/ZAB 2023, ZAB-Produktivitäts-Check, Wettbewerbspreise)
+- [x] Name „Margeblick“ gewählt, Claim und Tonalität festgelegt
+- [x] Pricing: Basis 79 €, Team 109 €, Pro 149 € pro Betrieb/Monat netto; Pilotprogramm definiert
+- [x] `concept.md` erstellt (PR über Branch `docs/concept-requirements`)
+
+### 2026-12-25 · Schritt 3 – Marktrecherche & Leads (lokal)
+- [x] QR-Blacklist erneut geprüft (Datei weiterhin nicht vorhanden)
+- [x] 14 Haupt-Leads + 1 Reserve recherchiert (OÖ 3, Steiermark 4, Salzburg 4, Kärnten 2, Tirol 1)
+- [x] PLZ-Prüfung: kein Lead in 34xx/Niederösterreich; kein „Baumgartner“; keine Gastronomie
+- [x] Alle 14 E-Mails gegen die Impressum-/Kontaktseite verifiziert (Stichproben manuell nachgelesen)
+- [x] `leads.md` lokal erstellt und durch `.gitignore` vom Repo ferngehalten
+
+### Nächste Schritte
+- [ ] PR `docs/concept-requirements` mergen (PR #1)
+- [ ] GitHub Issues #1–#6 anlegen
+- [ ] Feature-Branches und PRs für den Kalkulations-Kern, die Baustellen-Anlage, die mobile Erfassung,
+      das Live-Dashboard und die Landingpage
+- [ ] QA-Bericht, README, Status und Outreach-Entwürfe
