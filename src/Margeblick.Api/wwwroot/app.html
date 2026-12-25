@@ -13,10 +13,14 @@
       <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
       <span class="brand-text">Marge<span>blick</span></span>
     </a>
-    <span class="mvp-badge" title="MVP: keine Anmeldung, keine Zahlungsabwicklung">MVP-Demo</span>
+    <nav class="app-nav" aria-label="Hauptnavigation">
+      <a class="nav-pill" href="#baustellen" data-view-link="dashboard">Baustellen</a>
+      <a class="nav-pill nav-pill-accent" href="#erfassen" data-view-link="capture">Erfassen</a>
+    </nav>
   </header>
 
   <main class="app-main">
+    <!-- ============================== Dashboard ============================== -->
     <section id="view-dashboard" class="view" aria-labelledby="dashboard-title">
       <div class="view-head">
         <div>
@@ -36,8 +40,92 @@
         <button type="button" class="btn btn-primary" id="empty-create">Ersten Auftrag anlegen</button>
       </div>
     </section>
+
+    <!-- ============================== Erfassen ============================== -->
+    <section id="view-capture" class="view" hidden aria-labelledby="capture-title">
+      <div class="view-head">
+        <div>
+          <h1 id="capture-title">Erfassen</h1>
+          <p class="muted">Baustelle wählen, Menge tippen, buchen – in rund 10 Sekunden.</p>
+        </div>
+      </div>
+
+      <form id="capture-form" class="capture-form" novalidate>
+        <fieldset class="capture-step">
+          <legend><span class="step-num">1</span> Baustelle</legend>
+          <div id="capture-projects" class="capture-projects" role="radiogroup" aria-label="Baustelle wählen"></div>
+          <p class="field-error" data-error-for="projectId" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="capture-step">
+          <legend><span class="step-num">2</span> Was buchst du?</legend>
+          <div class="segmented" role="radiogroup" aria-label="Buchungsart">
+            <label class="segment">
+              <input type="radio" name="kind" value="Time" checked>
+              <span>Stunden</span>
+            </label>
+            <label class="segment">
+              <input type="radio" name="kind" value="Material">
+              <span>Material</span>
+            </label>
+          </div>
+          <p class="field-error" data-error-for="kind" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="capture-step">
+          <legend><span class="step-num">3</span> Mitarbeiter</legend>
+          <div class="field">
+            <label class="sr-only" for="capture-employee">Mitarbeitername</label>
+            <input id="capture-employee" name="employee" type="text" maxlength="60" autocomplete="name" placeholder="Dein Name (wird gemerkt)">
+            <p class="field-error" data-error-for="employee" role="alert"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="capture-step" id="capture-time-panel">
+          <legend><span class="step-num">4</span> Stunden</legend>
+          <div class="hour-chips" role="group" aria-label="Schnellwahl Stunden">
+            <button type="button" class="chip" data-hours="1">1 h</button>
+            <button type="button" class="chip" data-hours="2">2 h</button>
+            <button type="button" class="chip" data-hours="4">4 h</button>
+            <button type="button" class="chip" data-hours="8">8 h</button>
+          </div>
+          <div class="stepper">
+            <button type="button" class="stepper-btn" id="hours-minus" aria-label="0,5 Stunden weniger">−</button>
+            <input id="capture-hours" name="hours" type="text" inputmode="decimal" value="4" aria-label="Stunden" autocomplete="off">
+            <span class="stepper-unit" aria-hidden="true">h</span>
+            <button type="button" class="stepper-btn" id="hours-plus" aria-label="0,5 Stunden mehr">+</button>
+          </div>
+          <p class="field-error" data-error-for="hours" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="capture-step" id="capture-material-panel" hidden>
+          <legend><span class="step-num">4</span> Materialkosten (netto)</legend>
+          <div class="amount-chips" role="group" aria-label="Schnellwahl Betrag">
+            <button type="button" class="chip" data-amount="50">50 €</button>
+            <button type="button" class="chip" data-amount="100">100 €</button>
+            <button type="button" class="chip" data-amount="250">250 €</button>
+            <button type="button" class="chip" data-amount="500">500 €</button>
+          </div>
+          <div class="amount-input">
+            <input id="capture-amount" name="amount" type="text" inputmode="decimal" placeholder="0,00" aria-label="Materialkosten in Euro" autocomplete="off">
+            <span aria-hidden="true">€</span>
+          </div>
+          <p class="field-error" data-error-for="amount" role="alert"></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="capture-note">Notiz (optional)</label>
+          <input id="capture-note" name="note" type="text" maxlength="140" placeholder="z. B. Kupferrohr 15 mm" autocomplete="off">
+          <p class="field-error" data-error-for="note" role="alert"></p>
+        </div>
+
+        <p class="capture-preview" id="capture-preview" aria-live="polite"></p>
+        <button type="submit" class="btn btn-accent btn-book" id="capture-submit">Buchen</button>
+      </form>
+    </section>
   </main>
 
+  <!-- ============================== Dialog: Neuer Auftrag ============================== -->
   <dialog id="project-dialog" class="dialog" aria-labelledby="project-dialog-title">
     <form id="project-form" class="form" novalidate>
       <div class="dialog-head">
