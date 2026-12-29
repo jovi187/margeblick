@@ -99,3 +99,18 @@ Stand: 2026-12-25 · Verantwortlich für die Übersicht: CEO Agent
 - [ ] Manueller Browser-Check von Landingpage, App, Erfassung und Druckansicht (siehe `docs/qa-report.md` §6).
 - [ ] `leads.md` gegen `../tulln-qr-projekt/kontakte.md` abgleichen, sobald die Datei existiert.
 - [ ] Lead-Entwürfe nur nach ausdrücklicher Freigabe durch Jonas manuell versenden (kein Versand durch Agenten).
+
+## KI-Ausbau (Branch `feature/ki-ausbau`, 2026-12-29) – nicht committet
+
+- [x] Branch `feature/ki-ausbau` von `main` (Commit `322a76b`); lokal geklont, Nachbarordner blieb unangetastet.
+- [x] `.gitignore`-Fix: `data/` → `/data/` (der Quellordner `src/Margeblick.Api/Data/` war unter Windows mitignoriert und fehlte deshalb im Klon).
+- [x] `Margeblick.Core/Ai`: `IAiProvider`, `OllamaAiProvider` (HttpClient, `/api/chat`, JSON-Modus, Timeout 180 s), `MockAiProvider`, Prompts, `ReceiptJsonValidator`, `ReceiptExtractionService`, `ReceiptBookingPlanner`, `TrafficLightExplainer` mit Fakten-Guard und deterministischem Fallback.
+- [x] API: `POST /api/ai/receipts/extract` (nur Entwurf, kein DB-Schreibzugriff), `POST /api/ai/receipts/confirm` (atomare Materialbuchungen nach Bestätigung), `POST /api/projects/{id}/explain` (KI-Erklärung oder Vorlage).
+- [x] Frontend: Ansicht „Beleg (KI)“ mit bearbeitbarem Entwurf, Prüfhinweisen und Bestätigung; Button „Ampel erklären (KI)“ in der Detailansicht; keine externen Ressourcen, kein `innerHTML`.
+- [x] Tests: 92 neue Tests (Schema, Fallbacks, Timeout, Buchungsplanung, Human-in-the-Loop, Fakten-Guard, Eval-Scoring, Offline-Pipeline); gesamt **170/170 grün**.
+- [x] 10 anonymisierte Mustertexte in `tests/Margeblick.Core.Tests/Evals/receipts/`.
+- [x] Live-Eval `llama3.2:latest`: 4/9 strenge Beleg-Treffer (44,4 %), 9/9 schema-konform, Fangtest 1/1, 2/3 Erklärungen per KI, Fakten-Guard 3/3 → `docs/ki-eval-llama3.2.md`.
+- [x] E2E per `curl`: Mock-Pfad, echter Ollama-Pfad, Fallback bei nicht erreichbarem Ollama (Extraktion 422, Erklärung 200 `fallback`), `app.html` 200.
+- [x] Vergleichslauf `qwen3.5:4b`: 6/9 strenge Beleg-Treffer (66,7 %), 8/9 schema-konform, Fangtest 1/1, 3/3 Erklärungen per KI, Fakten-Guard 3/3; Median 37,2 s pro Beleg (gesamt 515,3 s) → `docs/ki-eval-qwen3.5-4b.md`.
+- [ ] Browser-Sichtprüfung der neuen KI-Ansichten (offen, ehrlich benannt).
+- [ ] Commit/PR erst nach Freigabe durch Jonas.

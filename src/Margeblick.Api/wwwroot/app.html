@@ -16,6 +16,7 @@
     <nav class="app-nav" aria-label="Hauptnavigation">
       <a class="nav-pill" href="#baustellen" data-view-link="dashboard">Baustellen</a>
       <a class="nav-pill nav-pill-accent" href="#erfassen" data-view-link="capture">Erfassen</a>
+      <a class="nav-pill" href="#beleg" data-view-link="receipt">Beleg (KI)</a>
     </nav>
   </header>
 
@@ -134,6 +135,95 @@
         <p class="capture-preview" id="capture-preview" aria-live="polite"></p>
         <button type="submit" class="btn btn-accent btn-book" id="capture-submit">Buchen</button>
       </form>
+    </section>
+
+    <!-- ============================== Beleg (KI) ============================== -->
+    <section id="view-receipt" class="view" hidden aria-labelledby="receipt-title">
+      <div class="view-head">
+        <div>
+          <h1 id="receipt-title">Beleg erfassen <span class="ai-tag">KI-Entwurf</span></h1>
+          <p class="muted">Beleg-Text einfügen, Entwurf prüfen und bearbeiten – gebucht wird erst nach deiner Bestätigung.</p>
+        </div>
+      </div>
+
+      <form id="receipt-form" class="capture-form" novalidate>
+        <fieldset class="capture-step">
+          <legend><span class="step-num">1</span> Baustelle und Mitarbeiter</legend>
+          <div class="field">
+            <label for="receipt-project">Baustelle *</label>
+            <select id="receipt-project" name="projectId"></select>
+            <p class="field-error" data-error-for="projectId" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="receipt-employee">Mitarbeitername *</label>
+            <input id="receipt-employee" name="employee" type="text" maxlength="60" autocomplete="name" placeholder="Dein Name (wird gemerkt)">
+            <p class="field-error" data-error-for="employee" role="alert"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="capture-step">
+          <legend><span class="step-num">2</span> Beleg-Text einfügen</legend>
+          <div class="field">
+            <label class="sr-only" for="receipt-text">Beleg-Text</label>
+            <textarea id="receipt-text" name="text" rows="8" maxlength="10000" placeholder="Lieferschein oder Rechnung als Text einfügen, z. B.:&#10;Baumarkt Nord GmbH&#10;Datum: 14.03.2026&#10;Kupferrohr 15 mm  10 Stk  4,90 €  49,00 €&#10;Gesamtbetrag: 49,00 €"></textarea>
+            <p class="field-error" data-error-for="text" role="alert"></p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="receipt-extract">Beleg auslesen (lokal, KI)</button>
+          <p class="muted small">Das lokale Modell erzeugt einen Entwurf. Es wird nichts gespeichert, solange du nicht bestätigst.</p>
+        </fieldset>
+      </form>
+
+      <div id="receipt-error" class="error-box" role="alert" hidden></div>
+
+      <section id="receipt-draft" class="draft-panel" hidden aria-labelledby="draft-title">
+        <div class="draft-head">
+          <h2 id="draft-title">Entwurf – noch nicht gebucht</h2>
+          <p class="muted small" id="receipt-meta"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="draft-supplier">Lieferant</label>
+            <input id="draft-supplier" type="text" maxlength="120" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="draft-date">Belegdatum</label>
+            <input id="draft-date" type="date">
+          </div>
+        </div>
+
+        <div class="draft-table-wrap">
+          <table class="draft-table">
+            <thead>
+              <tr>
+                <th scope="col">Beschreibung</th>
+                <th scope="col">Menge</th>
+                <th scope="col">Einzelpreis (€)</th>
+                <th scope="col">Summe (€)</th>
+                <th scope="col"><span class="sr-only">Aktion</span></th>
+              </tr>
+            </thead>
+            <tbody id="draft-items"></tbody>
+          </table>
+        </div>
+        <p class="muted small">Leere Summe = Menge × Einzelpreis. Negative oder leere Beträge werden nicht gebucht.</p>
+
+        <div id="draft-notes" class="draft-notes" hidden>
+          <h3>Unklarheiten und Prüfhinweise</h3>
+          <ul id="draft-notes-list"></ul>
+        </div>
+
+        <dl class="draft-totals">
+          <div><dt>Summe der Positionen</dt><dd id="draft-sum">–</dd></div>
+          <div><dt>Gesamtsumme laut Beleg</dt><dd id="draft-total">–</dd></div>
+        </dl>
+        <p class="field-error" id="draft-sum-warning" role="status"></p>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-ghost" id="receipt-discard">Entwurf verwerfen</button>
+          <button type="button" class="btn btn-accent" id="receipt-confirm">Als Material buchen</button>
+        </div>
+      </section>
     </section>
   </main>
 

@@ -1,0 +1,31 @@
+{
+  "id": "05-rabatt",
+  "title": "Rabattzeile – negative Positionssumme",
+  "lines": [
+    "Werkzeug Handel Muster e.U.",
+    "Rechnung Nr. 5521",
+    "Datum: 02.04.2026",
+    "",
+    "1  Akkuschrauber 18 V Set        1 Stk    189,00 €    189,00 €",
+    "2  Bit-Set 32-teilig             2 Stk     14,50 €     29,00 €",
+    "3  Schleifpapier 80er            5 Stk      1,60 €      8,00 €",
+    "",
+    "Zwischensumme:              226,00 €",
+    "Rabatt 5 %:                 -11,30 €",
+    "Gesamtbetrag:               214,70 €"
+  ],
+  "expectReject": false,
+  "expectUncertainty": false,
+  "uncertaintyKeywords": [],
+  "expected": {
+    "supplier": "Werkzeug Handel Muster e.U.",
+    "date": "2026-04-02",
+    "items": [
+      { "description": "Akkuschrauber 18 V Set", "quantity": 1, "unitPrice": 189.00, "lineTotal": 189.00 },
+      { "description": "Bit-Set 32-teilig", "quantity": 2, "unitPrice": 14.50, "lineTotal": 29.00 },
+      { "description": "Schleifpapier 80er", "quantity": 5, "unitPrice": 1.60, "lineTotal": 8.00 },
+      { "description": "Rabatt 5 %", "quantity": null, "unitPrice": null, "lineTotal": -11.30 }
+    ],
+    "totalPrice": 214.70
+  }
+}

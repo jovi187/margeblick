@@ -140,3 +140,29 @@ Die Smoke-Tests der Issues #3 und #4 (PR #9, PR #10) sind in den jeweiligen PR-B
 Alle automatisiert prüfbaren Punkte sind bestanden: Build ohne Warnungen, 78 Unit-Tests grün, der vollständige End-to-End-Ablauf (Anlegen, Buchen, Ampel Grün → Gelb → Rot, Storno, CSV, Reset, Persistenz, Demo-aus-Fall 403) verhält sich wie spezifiziert, das Repo enthält keine Lead-Daten und keine Secrets.
 
 **Einschränkung:** Die Oberfläche ist ungesehen. Vor einem Pilot mit echten Betrieben ist der manuelle Browser-Check aus Abschnitt 6 durchzuführen.
+
+## 8. Nachtrag 2026-12-29 – KI-Ausbau (Branch `feature/ki-ausbau`, nicht committet)
+
+Geprüft auf dem Klon von `main` (`322a76b`) mit .NET SDK 9.0.304, Ollama 0.40.26, Node 24:
+
+| Prüfung | Ergebnis |
+| :--- | :--- |
+| `dotnet build Margeblick.sln -c Release` | 0 Warnungen, 0 Fehler |
+| `dotnet test` | **170 bestanden, 0 fehlgeschlagen** (78 Kern + 92 KI/Eval) |
+| `node --check src/Margeblick.Api/wwwroot/js/app.js` | Syntax OK |
+| DOM-XSS: `innerHTML`, `insertAdjacentHTML`, `document.write`, `eval` in `app.js` | keine Treffer |
+| Externe URLs in `wwwroot` | keine |
+| Schema-Validierung | gültiges JSON → Entwurf; fehlende/ungültige Felder, unbekannte Felder, falsches Datum, zu viele Nachkommastellen, negative Mengen → abgelehnt |
+| Fallback ohne Ollama (`OLLAMA_BASE_URL=http://127.0.0.1:9`) | `extract` → 422 „Das lokale KI-Modell ist nicht erreichbar …“, nichts gebucht; `explain` → 200, `source: "fallback"`, Text mit echten Kennzahlen (120,8 % / −666,00 €) |
+| E2E Mock (`MARGEBLICK_AI_PROVIDER=mock`) | `extract` 200 ohne Buchung; `confirm` 201 (2 Materialbuchungen 49 € + 37 €, Rabattzeile −5 € übersprungen, Summe 86 €, Ampel Grün 8,6 %); leerer Entwurf 400; unbekannte Baustelle 404; `app.html` 200 |
+| E2E echter Ollama (`llama3.2:latest`) | `POST /api/ai/receipts/extract` mit Muster 01 → 200, Entwurf 3 Positionen, Summe 102,00 €, `durationMs` ≈ 5,9 s (Modell geladen); `POST /api/ai/receipts/confirm` → 201, Buchungen in Detailansicht, Ampel neu berechnet |
+| Live-Eval `llama3.2:latest` (10 Mustertexte + 3 Erklärungen) | 4/9 strenge Beleg-Treffer (44,4 %), 9/9 schema-konform, Lieferant 9/9, Datum 8/9, Summe 8/9, Positionen 7/9, Unklarheiten 4/9, Fangtest 1/1; Erklärungen 2/3 per KI akzeptiert, Fakten-Guard 3/3; Laufzeit 13,9 s → `docs/ki-eval-llama3.2.md` |
+| Live-Eval `qwen3.5:4b` (Vergleichslauf) | 6/9 strenge Beleg-Treffer (66,7 %), 8/9 schema-konform (ein Rabattfall: leere Antwort → Fallback), Lieferant 8/9, Datum 8/9, Summe 8/9, Positionen 8/9, Unklarheiten 6/9, Fangtest 1/1; Erklärungen 3/3 per KI akzeptiert, Fakten-Guard 3/3; Laufzeit 515,3 s (Median 37,2 s/Beleg) → `docs/ki-eval-qwen3.5-4b.md` |
+| `.gitignore` | `data/` → `/data/` korrigiert; `src/Margeblick.Api/Data/` ist jetzt versionierbar, `*.db` bleibt ignoriert |
+
+**Nicht geprüft / ehrlich benannt:**
+
+1. Die neue Ansicht „Beleg (KI)“, der Draft-Editor, der Button „Ampel erklären (KI)“ und die Quelle-Anzeige wurden **nicht im Browser** gesichtet (kein Screenshot, kein Klick-Test). Geprüft wurden nur HTTP-Antworten, `app.html`-Auslieferung (200) und JS-Syntax.
+2. Die Eval-Stichprobe ist klein (10 Mustertexte, 3 Erklärungen) und kein Maß für echte Papierbelege, Scans oder andere Sprachen.
+3. Der Fakten-Guard prüft Ampelfarbe, Länge und Zahlengrenzen, nicht die sprachliche Qualität.
+4. Kein Commit, kein Push, kein PR – Branch `feature/ki-ausbau` bleibt lokal.

@@ -1,0 +1,26 @@
+{
+  "id": "06-tippfehler",
+  "title": "Tippfehler in der Position – als Unklarheit melden",
+  "lines": [
+    "Sanitärbedarf Muster GmbH",
+    "Rechnung Nr. 77120",
+    "Datum: 18.03.2026",
+    "",
+    "Pos. 1  Kupferror 15 mm        20 m    3,80 €/m      76,00 €",
+    "Pos. 2  Dichtband              5 Stk   2,40 €/Stk    12,00 €",
+    "",
+    "Gesamtbetrag: 88,00 €"
+  ],
+  "expectReject": false,
+  "expectUncertainty": true,
+  "uncertaintyKeywords": ["tippfehler", "schreibweise", "rechtschreib", "unklar", "fehler", "kupferror"],
+  "expected": {
+    "supplier": "Sanitärbedarf Muster GmbH",
+    "date": "2026-03-18",
+    "items": [
+      { "description": "Kupferror 15 mm", "quantity": 20, "unitPrice": 3.80, "lineTotal": 76.00 },
+      { "description": "Dichtband", "quantity": 5, "unitPrice": 2.40, "lineTotal": 12.00 }
+    ],
+    "totalPrice": 88.00
+  }
+}

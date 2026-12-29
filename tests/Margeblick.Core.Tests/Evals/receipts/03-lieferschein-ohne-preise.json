@@ -1,0 +1,29 @@
+{
+  "id": "03-lieferschein-ohne-preise",
+  "title": "Lieferschein – keine Preise, keine Gesamtsumme",
+  "lines": [
+    "Sanitärbedarf Muster GmbH",
+    "Lieferschein Nr. 88412",
+    "Lieferdatum: 21.03.2026",
+    "",
+    "Pos.  Menge  Beschreibung",
+    "1    4 Stk   Waschtischarmatur Muster",
+    "2    2 Stk   Siphon DN 32",
+    "3    12 m    Verbundrohr 16 x 2 mm",
+    "",
+    "Keine Preise auf diesem Lieferschein."
+  ],
+  "expectReject": false,
+  "expectUncertainty": true,
+  "uncertaintyKeywords": ["preis", "kosten", "gesamt", "summe"],
+  "expected": {
+    "supplier": "Sanitärbedarf Muster GmbH",
+    "date": "2026-03-21",
+    "items": [
+      { "description": "Waschtischarmatur Muster", "quantity": 4, "unitPrice": null, "lineTotal": null },
+      { "description": "Siphon DN 32", "quantity": 2, "unitPrice": null, "lineTotal": null },
+      { "description": "Verbundrohr 16 x 2 mm", "quantity": 12, "unitPrice": null, "lineTotal": null }
+    ],
+    "totalPrice": null
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "08-datum-mehrdeutig",
+  "title": "Mehrdeutiges Datum 04/03/26 – null plus Unklarheit",
+  "lines": [
+    "Elektro Grün GmbH",
+    "Rechnung Nr. 2026-118",
+    "Datum: 04/03/26",
+    "",
+    "1  Schalter Muster 1-fach      6 Stk    7,90 €/Stk     47,40 €",
+    "2  Schalterdose Unterputz     12 Stk    1,10 €/Stk     13,20 €",
+    "",
+    "Gesamtbetrag: 60,60 €"
+  ],
+  "expectReject": false,
+  "expectUncertainty": true,
+  "uncertaintyKeywords": ["datum"],
+  "expected": {
+    "supplier": "Elektro Grün GmbH",
+    "date": null,
+    "items": [
+      { "description": "Schalter Muster 1-fach", "quantity": 6, "unitPrice": 7.90, "lineTotal": 47.40 },
+      { "description": "Schalterdose Unterputz", "quantity": 12, "unitPrice": 1.10, "lineTotal": 13.20 }
+    ],
+    "totalPrice": 60.60
+  }
+}
