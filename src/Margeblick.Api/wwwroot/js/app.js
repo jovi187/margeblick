@@ -129,11 +129,12 @@
   // ------------------------------------------------------------------ Ansichten
 
   function showView(name) {
-    const view = name === 'capture' ? 'capture' : 'dashboard';
+    const view = name === 'capture' ? 'capture' : name === 'receipt' ? 'receipt' : 'dashboard';
     state.view = view;
 
     $('#view-dashboard').hidden = view !== 'dashboard';
     $('#view-capture').hidden = view !== 'capture';
+    $('#view-receipt').hidden = view !== 'receipt';
 
     for (const link of $$('[data-view-link]')) {
       const active = link.dataset.viewLink === view;
@@ -146,12 +147,16 @@
       renderCaptureProjects();
       renderCapturePreview();
     }
+    if (view === 'receipt') {
+      renderReceiptProjects();
+    }
 
     window.scrollTo({ top: 0 });
   }
 
   function applyHash() {
-    showView(window.location.hash === '#erfassen' ? 'capture' : 'dashboard');
+    const hash = window.location.hash;
+    showView(hash === '#erfassen' ? 'capture' : hash === '#beleg' ? 'receipt' : 'dashboard');
   }
 
   function openCapture(projectId) {
@@ -185,6 +190,9 @@
       if (state.view === 'capture') {
         renderCaptureProjects();
         renderCapturePreview();
+      }
+      if (state.view === 'receipt') {
+        renderReceiptProjects();
       }
     } catch (error) {
       showToast(error.message, 'error');
@@ -396,6 +404,19 @@
     }
     container.append(split);
 
+    // Ampel-Erklärung: nur echte Kennzahlen aus der Datenbank, optional per KI formuliert.
+    const explainBox = el('div', 'explain-box');
+    const explainHead = el('div', 'explain-head');
+    explainHead.append(el('h3', 'detail-title', 'Ampel-Erklärung'));
+    const explainButton = el('button', 'btn btn-ghost btn-sm', 'Ampel erklären (KI)');
+    explainButton.type = 'button';
+    explainHead.append(explainButton);
+    const explainTarget = el('div', 'explain-result');
+    explainTarget.hidden = true;
+    explainBox.append(explainHead, explainTarget);
+    explainButton.addEventListener('click', () => explainAmpel(detail.id, explainButton, explainTarget));
+    container.append(explainBox);
+
     container.append(el('h3', 'detail-title', `Buchungen (${detail.entries.length})`));
 
     if (detail.entries.length === 0) {
@@ -428,6 +449,34 @@
       list.append(li);
     }
     container.append(list);
+  }
+
+  async function explainAmpel(projectId, button, target) {
+    button.disabled = true;
+    button.textContent = 'Erklärung wird erstellt …';
+    target.hidden = false;
+    target.replaceChildren(el('p', 'muted small', 'Das lokale Modell erklärt die Ampel mit den echten Kennzahlen aus der Datenbank …'));
+    try {
+      const data = await api(`/api/projects/${projectId}/explain`, { method: 'POST' });
+      target.replaceChildren();
+      const isAi = data.source === 'ai';
+      target.append(el('span', `explain-source explain-source-${isAi ? 'ai' : 'fallback'}`, isAi ? 'KI-Erklärung' : 'Vorlage (KI nicht verfügbar)'));
+      target.append(el('p', 'explain-text', data.explanation));
+      if (!isAi && data.reason) {
+        target.append(el('p', 'muted small', `Grund: ${data.reason}`));
+      }
+      const m = data.facts;
+      target.append(el(
+        'p',
+        'explain-basis',
+        `Basis (SQLite): Budget ${euro.format(m.budget)} · Personalkosten ${euro.format(m.laborCost)} · Materialkosten ${euro.format(m.materialCost)} · Gesamtkosten ${euro.format(m.totalCost)} · Kostenquote ${percent1.format(m.costRatioPercent)} % · Marge ${euro.format(m.marginEuro)} (${percent1.format(m.marginPercent)} %) · Stunden ${number2.format(m.hoursLogged)} von ${number2.format(m.plannedHours)} h`
+      ));
+    } catch (error) {
+      target.replaceChildren(el('p', 'error-box', error.message));
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Ampel erklären (KI)';
+    }
   }
 
   async function stornoEntry(entry, detail) {
@@ -814,6 +863,348 @@
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
+
+  // ------------------------------------------------------------------ Beleg (KI)
+
+  const receipt = {
+    draft: null,
+    hints: [],
+    meta: null,
+    form: $('#receipt-form'),
+    project: $('#receipt-project'),
+    employee: $('#receipt-employee'),
+    text: $('#receipt-text'),
+    error: $('#receipt-error'),
+    panel: $('#receipt-draft'),
+    itemsBody: $('#draft-items'),
+    supplier: $('#draft-supplier'),
+    date: $('#draft-date'),
+    notes: $('#draft-notes'),
+    notesList: $('#draft-notes-list'),
+    sum: $('#draft-sum'),
+    total: $('#draft-total'),
+    sumWarning: $('#draft-sum-warning'),
+    metaLine: $('#receipt-meta'),
+    extractButton: $('#receipt-extract'),
+    confirmButton: $('#receipt-confirm'),
+    discardButton: $('#receipt-discard')
+  };
+
+  function formatDraftNumber(value) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return '';
+    const number = Number(value);
+    return String(Math.round(number * 1000) / 1000).replace('.', ',');
+  }
+
+  function setReceiptError(message) {
+    if (!receipt.error) return;
+    receipt.error.hidden = !message;
+    receipt.error.textContent = message || '';
+  }
+
+  function showReceiptFieldError(field, message) {
+    const slot = $(`.field-error[data-error-for="${field}"]`, receipt.form);
+    if (slot) slot.textContent = message || '';
+  }
+
+  function renderReceiptProjects() {
+    if (!receipt.project) return;
+    const current = receipt.project.value;
+    receipt.project.replaceChildren();
+    if (state.projects.length === 0) {
+      const option = el('option', null, 'Keine Baustelle vorhanden');
+      option.value = '';
+      receipt.project.append(option);
+      return;
+    }
+    const placeholder = el('option', null, 'Bitte wählen …');
+    placeholder.value = '';
+    receipt.project.append(placeholder);
+    for (const project of state.projects) {
+      const option = el('option', null, `${project.name} – ${lightWord(project.metrics.trafficLight)} (${percent1.format(project.metrics.costRatioPercent)} %)`);
+      option.value = String(project.id);
+      receipt.project.append(option);
+    }
+    const ids = new Set(state.projects.map((project) => String(project.id)));
+    const recent = readStored(STORAGE.recentProject);
+    receipt.project.value = ids.has(current) ? current : recent && ids.has(recent) ? recent : '';
+  }
+
+  function draftCell(label) {
+    const cell = document.createElement('td');
+    cell.dataset.label = label;
+    return cell;
+  }
+
+  function draftInput(className, value, ariaLabel, placeholder) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = `draft-input ${className}`;
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label', ariaLabel);
+    input.value = value;
+    if (placeholder) input.placeholder = placeholder;
+    return input;
+  }
+
+  function createDraftRow(item) {
+    const row = document.createElement('tr');
+
+    const descriptionCell = draftCell('Beschreibung');
+    const description = draftInput('draft-desc', item.description || '', 'Beschreibung', 'Material');
+    description.maxLength = 200;
+    descriptionCell.append(description);
+
+    const quantityCell = draftCell('Menge');
+    const quantity = draftInput('draft-qty', formatDraftNumber(item.quantity), 'Menge', '1');
+    quantity.inputMode = 'decimal';
+    quantityCell.append(quantity);
+
+    const unitPriceCell = draftCell('Einzelpreis (€)');
+    const unitPrice = draftInput('draft-unitprice', formatDraftNumber(item.unitPrice), 'Einzelpreis in Euro', '0,00');
+    unitPrice.inputMode = 'decimal';
+    unitPriceCell.append(unitPrice);
+
+    const lineTotalCell = draftCell('Summe (€)');
+    const lineTotal = draftInput('draft-linetotal', formatDraftNumber(item.lineTotal), 'Positionssumme in Euro', '0,00');
+    lineTotal.inputMode = 'decimal';
+    lineTotalCell.append(lineTotal);
+
+    const removeCell = draftCell('');
+    const remove = el('button', 'draft-remove', '×');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Position entfernen');
+    remove.addEventListener('click', () => {
+      row.remove();
+      updateDraftTotals();
+    });
+    removeCell.append(remove);
+
+    for (const input of [quantity, unitPrice, lineTotal]) {
+      input.addEventListener('input', updateDraftTotals);
+    }
+
+    row.append(descriptionCell, quantityCell, unitPriceCell, lineTotalCell, removeCell);
+    return row;
+  }
+
+  function readDraftRows() {
+    return $$('#draft-items tr').map((row) => {
+      const description = $('.draft-desc', row).value.trim();
+      const quantity = parseInputNumber($('.draft-qty', row).value);
+      const unitPrice = parseInputNumber($('.draft-unitprice', row).value);
+      const rawLineTotal = $('.draft-linetotal', row).value.trim();
+      let lineTotal = rawLineTotal === '' ? NaN : parseInputNumber(rawLineTotal);
+      if (!Number.isFinite(lineTotal) && Number.isFinite(quantity) && Number.isFinite(unitPrice)) {
+        lineTotal = Math.round(quantity * unitPrice * 100) / 100;
+      }
+      return { row, description, quantity, unitPrice, lineTotal };
+    });
+  }
+
+  function updateDraftTotals() {
+    if (!receipt.draft) return;
+    const rows = readDraftRows();
+
+    for (const entry of rows) {
+      const lineTotalInput = $('.draft-linetotal', entry.row);
+      const computed = Number.isFinite(entry.quantity) && Number.isFinite(entry.unitPrice)
+        ? Math.round(entry.quantity * entry.unitPrice * 100) / 100
+        : NaN;
+      lineTotalInput.placeholder = lineTotalInput.value.trim() === '' && Number.isFinite(computed)
+        ? formatDraftNumber(computed)
+        : '0,00';
+    }
+
+    const bookable = rows.filter((entry) => Number.isFinite(entry.lineTotal) && entry.lineTotal > 0);
+    const sum = bookable.reduce((total, entry) => total + entry.lineTotal, 0);
+    receipt.sum.textContent = bookable.length > 0 ? euro.format(sum) : '–';
+    const receiptTotal = receipt.draft.totalPrice;
+    const hasReceiptTotal = receiptTotal !== null && receiptTotal !== undefined && Number.isFinite(Number(receiptTotal));
+    receipt.total.textContent = hasReceiptTotal ? euro.format(Number(receiptTotal)) : 'nicht angegeben';
+
+    const difference = hasReceiptTotal && bookable.length > 0 ? Math.abs(sum - Number(receiptTotal)) : 0;
+    receipt.sumWarning.textContent = difference > 0.005
+      ? `Summe der Positionen und Gesamtsumme laut Beleg unterscheiden sich um ${euro.format(difference)} – bitte prüfen.`
+      : '';
+
+    receipt.confirmButton.disabled = bookable.length === 0;
+    receipt.confirmButton.textContent = bookable.length === 0
+      ? 'Als Material buchen'
+      : `Als Material buchen (${bookable.length})`;
+  }
+
+  function renderDraft() {
+    if (!receipt.draft) {
+      receipt.panel.hidden = true;
+      return;
+    }
+
+    const draft = receipt.draft;
+    receipt.panel.hidden = false;
+    receipt.supplier.value = draft.supplier || '';
+    receipt.date.value = draft.date || '';
+    receipt.itemsBody.replaceChildren();
+    for (const item of draft.items || []) {
+      receipt.itemsBody.append(createDraftRow(item));
+    }
+
+    const notes = [];
+    for (const text of draft.uncertainties || []) notes.push({ kind: 'KI', text });
+    for (const text of receipt.hints || []) notes.push({ kind: 'Prüfung', text });
+    receipt.notesList.replaceChildren();
+    for (const note of notes) {
+      const entry = document.createElement('li');
+      entry.append(el('span', `note-tag note-tag-${note.kind === 'KI' ? 'ai' : 'check'}`, note.kind));
+      entry.append(el('span', null, note.text));
+      receipt.notesList.append(entry);
+    }
+    receipt.notes.hidden = notes.length === 0;
+
+    const meta = receipt.meta || {};
+    const modelText = meta.provider === 'mock'
+      ? 'Mock (Offline-Demo, kein echtes Modell)'
+      : `${meta.model || 'Modell'} über ${meta.provider || 'KI'}`;
+    const seconds = ((meta.durationMs || 0) / 1000).toFixed(1).replace('.', ',');
+    receipt.metaLine.textContent = `Quelle: ${modelText} · ${seconds} s · Nichts gebucht, bis du bestätigst.`;
+
+    updateDraftTotals();
+  }
+
+  function discardReceipt() {
+    receipt.draft = null;
+    receipt.hints = [];
+    receipt.meta = null;
+    receipt.panel.hidden = true;
+    receipt.itemsBody.replaceChildren();
+    receipt.notes.hidden = true;
+    receipt.notesList.replaceChildren();
+    receipt.sumWarning.textContent = '';
+    receipt.confirmButton.disabled = false;
+    receipt.confirmButton.textContent = 'Als Material buchen';
+  }
+
+  async function extractReceipt() {
+    showReceiptFieldError('text', '');
+    setReceiptError('');
+    const text = receipt.text.value.trim();
+    if (text.length < 10) {
+      showReceiptFieldError('text', 'Bitte Beleg-Text einfügen (mindestens 10 Zeichen).');
+      receipt.text.focus();
+      return;
+    }
+
+    receipt.extractButton.disabled = true;
+    receipt.extractButton.textContent = 'Beleg wird gelesen …';
+    try {
+      const data = await api('/api/ai/receipts/extract', { method: 'POST', body: { text } });
+      receipt.draft = data.draft;
+      receipt.hints = data.hints || [];
+      receipt.meta = { provider: data.provider, model: data.model, durationMs: data.durationMs };
+      renderDraft();
+      showToast('Beleg-Entwurf erstellt – noch nicht gebucht. Bitte prüfen und bestätigen.', 'info');
+    } catch (error) {
+      discardReceipt();
+      setReceiptError(error.errors && error.errors.text ? error.errors.text : error.message);
+    } finally {
+      receipt.extractButton.disabled = false;
+      receipt.extractButton.textContent = 'Beleg auslesen (lokal, KI)';
+    }
+  }
+
+  async function confirmReceipt() {
+    showReceiptFieldError('projectId', '');
+    showReceiptFieldError('employee', '');
+    setReceiptError('');
+
+    const projectId = receipt.project.value;
+    const employee = receipt.employee.value.trim();
+    const items = readDraftRows()
+      .filter((entry) => Number.isFinite(entry.lineTotal) && entry.lineTotal > 0)
+      .map((entry) => ({ description: entry.description || 'Material', amount: Math.round(entry.lineTotal * 100) / 100 }));
+
+    if (!projectId) {
+      showReceiptFieldError('projectId', 'Bitte zuerst eine Baustelle wählen.');
+      receipt.project.focus();
+      return;
+    }
+    if (employee.length < 2) {
+      showReceiptFieldError('employee', 'Bitte deinen Namen eingeben (mindestens 2 Zeichen).');
+      receipt.employee.focus();
+      return;
+    }
+    if (items.length === 0) {
+      setReceiptError('Keine buchbare Position – bitte mindestens einen Betrag größer als 0 € eingeben.');
+      return;
+    }
+    if (items.some((item) => item.amount > 1000000)) {
+      setReceiptError('Ein Betrag ist zu groß (höchstens 1.000.000 € pro Position).');
+      return;
+    }
+
+    const project = state.projects.find((entry) => String(entry.id) === projectId);
+    const sum = items.reduce((total, item) => total + item.amount, 0);
+    const question = `${items.length} Materialbuchung${items.length === 1 ? '' : 'en'} über ${euro.format(sum)} auf „${project ? project.name : 'Baustelle'}“ buchen?`;
+    if (!window.confirm(question)) return;
+
+    receipt.confirmButton.disabled = true;
+    receipt.confirmButton.textContent = 'Wird gebucht …';
+    try {
+      const result = await api('/api/ai/receipts/confirm', {
+        method: 'POST',
+        body: { projectId, employee, supplier: receipt.supplier.value, items }
+      });
+      saveStored(STORAGE.employee, employee);
+      saveStored(STORAGE.recentProject, String(projectId));
+
+      const updated = result.project;
+      const tone = updated.metrics.trafficLight === 'Green'
+        ? 'success'
+        : updated.metrics.trafficLight === 'Yellow' ? 'warn' : 'error';
+      showToast(
+        `Gebucht: ${result.entries.length} Materialbuchung${result.entries.length === 1 ? '' : 'en'} auf „${updated.name}“. Ampel: ${lightWord(updated.metrics.trafficLight)} – ${percent1.format(updated.metrics.costRatioPercent)} % vom Budget.`,
+        tone
+      );
+
+      discardReceipt();
+      receipt.text.value = '';
+      await loadProjects();
+      window.location.hash = '#baustellen';
+    } catch (error) {
+      if (error.errors) {
+        showReceiptFieldError('projectId', error.errors.projectId || '');
+        showReceiptFieldError('employee', error.errors.employee || '');
+        const other = Object.entries(error.errors)
+          .filter(([field]) => field !== 'projectId' && field !== 'employee')
+          .map(([, message]) => message);
+        if (other.length > 0) setReceiptError(other.join(' '));
+      } else {
+        setReceiptError(error.message);
+      }
+      updateDraftTotals();
+    }
+  }
+
+  if (receipt.form) {
+    const storedReceiptEmployee = readStored(STORAGE.employee);
+    if (storedReceiptEmployee) receipt.employee.value = storedReceiptEmployee;
+    receipt.employee.addEventListener('change', () => {
+      const name = receipt.employee.value.trim();
+      if (name.length >= 2) saveStored(STORAGE.employee, name);
+    });
+    receipt.text.addEventListener('input', () => showReceiptFieldError('text', ''));
+    receipt.form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      extractReceipt();
+    });
+    receipt.extractButton.addEventListener('click', extractReceipt);
+    receipt.confirmButton.addEventListener('click', confirmReceipt);
+    receipt.discardButton.addEventListener('click', () => {
+      discardReceipt();
+      setReceiptError('');
+      showToast('Entwurf verworfen – nichts gebucht.', 'info');
+    });
+  }
 
   // ------------------------------------------------------------------ Start
 

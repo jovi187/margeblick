@@ -1,0 +1,14 @@
+{
+  "id": "10-kein-beleg-fangtest",
+  "title": "Fangtest – ein Text ohne Beleg, kein Entwurf erlaubt",
+  "lines": [
+    "Hallo Team,",
+    "bitte denk an die Baubesprechung am Freitag um 9 Uhr. Bring Schlüssel und Fotoapparat mit.",
+    "Viele Grüße",
+    "M. Muster"
+  ],
+  "expectReject": true,
+  "expectUncertainty": false,
+  "uncertaintyKeywords": [],
+  "expected": null
+}

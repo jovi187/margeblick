@@ -1,0 +1,30 @@
+{
+  "id": "01-baumarkt-standard",
+  "title": "Baumarkt – klarer Standardbeleg",
+  "lines": [
+    "Baumarkt Nord GmbH",
+    "Filiale Musterstadt · Bahnhofstraße 12",
+    "",
+    "Rechnung Nr. 2026-0417",
+    "Datum: 14.03.2026",
+    "",
+    "Pos. 1  Kupferrohr 15 mm              10 Stk    4,90 €/Stk     49,00 €",
+    "Pos. 2  Pressfitting 15 mm            20 Stk    1,85 €/Stk     37,00 €",
+    "Pos. 3  Dämmung 20 mm                  5 m      3,20 €/m       16,00 €",
+    "",
+    "Gesamtbetrag: 102,00 €"
+  ],
+  "expectReject": false,
+  "expectUncertainty": false,
+  "uncertaintyKeywords": [],
+  "expected": {
+    "supplier": "Baumarkt Nord GmbH",
+    "date": "2026-03-14",
+    "items": [
+      { "description": "Kupferrohr 15 mm", "quantity": 10, "unitPrice": 4.90, "lineTotal": 49.00 },
+      { "description": "Pressfitting 15 mm", "quantity": 20, "unitPrice": 1.85, "lineTotal": 37.00 },
+      { "description": "Dämmung 20 mm", "quantity": 5, "unitPrice": 3.20, "lineTotal": 16.00 }
+    ],
+    "totalPrice": 102.00
+  }
+}

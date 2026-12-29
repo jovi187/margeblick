@@ -35,7 +35,7 @@ coverage/
 *.db
 *.db-shm
 *.db-wal
-data/
+/data/
 src/Margeblick.Api/wwwroot/uploads/
 
 # ---------------------------------------------------------------------------

@@ -66,3 +66,12 @@ Stand: 2026-12-25 · CEO Agent · **Status: MVP abgeschlossen (Pilot-reif nach m
 
 - `leads.md` und `outreach-drafts.md` sind **lokale Dateien** und stehen in `.gitignore`. Sie sind nicht Teil des Repos und nicht Teil der Git-Historie.
 - Das Repo enthält keine personenbezogenen Kontaktdaten Dritter und keine Secrets.
+
+## KI-Ausbau (Stand 2026-12-29, Branch `feature/ki-ausbau`, nicht committet)
+
+- Lokale, kostenlose KI über Ollama (`llama3.2:latest`), Anbieter austauschbar (`IAiProvider`, Mock für Offline-Betrieb).
+- Beleg-Extraktion als strikt validierter JSON-Entwurf mit Human-in-the-Loop (Buchung nur nach Bestätigung, atomar).
+- Faktenbasierte Ampel-Erklärung nur aus SQLite-Kennzahlen, mit Fakten-Guard und deterministischem Fallback.
+- 170 Unit-Tests grün; Live-Eval `llama3.2:latest`: 4/9 strenge Beleg-Treffer (44,4 %), 9/9 schema-konform, Fangtest 1/1, Erklärungen 2/3 per KI, Fakten-Guard 3/3 (`docs/ki-eval-llama3.2.md`).
+- Vergleichslauf `qwen3.5:4b`: 6/9 strenge Beleg-Treffer (66,7 %), 8/9 schema-konform, Fangtest 1/1, Erklärungen 3/3 per KI, Fakten-Guard 3/3, aber Median 37,2 s pro Beleg (`docs/ki-eval-qwen3.5-4b.md`). Standard bleibt `llama3.2:latest`.
+- Offen: Browser-Sichtprüfung der KI-Ansichten, Commit/PR nach Freigabe durch Jonas.

@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\src\Margeblick.Core\Margeblick.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Evals\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

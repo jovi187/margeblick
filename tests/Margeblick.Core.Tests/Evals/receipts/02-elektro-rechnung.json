@@ -1,0 +1,31 @@
+{
+  "id": "02-elektro-rechnung",
+  "title": "Elektro-Rechnung – Kommazahlen und Einheiten",
+  "lines": [
+    "Elektro Grün GmbH",
+    "Gewerbezeile 8, 4020 Linz",
+    "",
+    "Rechnung Nr. 2026-1088",
+    "Rechnungsdatum: 05.04.2026",
+    "",
+    "1   NYM-J 3x1,5 Installationskabel   50 m    1,28 €/m     64,00 €",
+    "2   Feuchtraum-Verteilerdose         10 Stk  2,45 €/Stk   24,50 €",
+    "3   Federzugklemme 5-fach           100 Stk  0,26 €/Stk   26,00 €",
+    "",
+    "Summe netto: 114,50 €",
+    "Gesamtbetrag: 114,50 €"
+  ],
+  "expectReject": false,
+  "expectUncertainty": false,
+  "uncertaintyKeywords": [],
+  "expected": {
+    "supplier": "Elektro Grün GmbH",
+    "date": "2026-04-05",
+    "items": [
+      { "description": "NYM-J 3x1,5 Installationskabel", "quantity": 50, "unitPrice": 1.28, "lineTotal": 64.00 },
+      { "description": "Feuchtraum-Verteilerdose", "quantity": 10, "unitPrice": 2.45, "lineTotal": 24.50 },
+      { "description": "Federzugklemme 5-fach", "quantity": 100, "unitPrice": 0.26, "lineTotal": 26.00 }
+    ],
+    "totalPrice": 114.50
+  }
+}

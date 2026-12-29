@@ -1,0 +1,28 @@
+{
+  "id": "09-grossbetrag-mengen",
+  "title": "Größere Mengen – 120 m, 100 Stk",
+  "lines": [
+    "Elektro Grün GmbH",
+    "Rechnung Nr. 2026-203",
+    "Datum: 09.04.2026",
+    "",
+    "Pos. 1  Erdkabel NYY-J 5x16       120 m      1,85 €/m      222,00 €",
+    "Pos. 2  Verteilerdose IP65          4 Stk   12,40 €/Stk     49,60 €",
+    "Pos. 3  Kabelbinder 200 mm        100 Stk    0,08 €/Stk      8,00 €",
+    "",
+    "Gesamtbetrag: 279,60 €"
+  ],
+  "expectReject": false,
+  "expectUncertainty": false,
+  "uncertaintyKeywords": [],
+  "expected": {
+    "supplier": "Elektro Grün GmbH",
+    "date": "2026-04-09",
+    "items": [
+      { "description": "Erdkabel NYY-J 5x16", "quantity": 120, "unitPrice": 1.85, "lineTotal": 222.00 },
+      { "description": "Verteilerdose IP65", "quantity": 4, "unitPrice": 12.40, "lineTotal": 49.60 },
+      { "description": "Kabelbinder 200 mm", "quantity": 100, "unitPrice": 0.08, "lineTotal": 8.00 }
+    ],
+    "totalPrice": 279.60
+  }
+}

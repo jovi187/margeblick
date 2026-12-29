@@ -1,0 +1,28 @@
+{
+  "id": "04-fehlender-gesamtpreis",
+  "title": "Rechnung ohne Gesamtsumme – nichts dazuerfinden",
+  "lines": [
+    "Malerbedarf Alpen GmbH",
+    "Rechnung Nr. M-2291",
+    "Datum: 27.03.2026",
+    "",
+    "Pos. 1  Innenfarbe Weiß 12,5 l      2 Eimer   34,90 €/Eimer    69,80 €",
+    "Pos. 2  Abdeckvlies 1 m x 50 m      1 Rolle   18,50 €/Rolle    18,50 €",
+    "Pos. 3  Kreppband 50 mm            10 Stk      1,20 €/Stk      12,00 €",
+    "",
+    "Zahlbar innerhalb von 14 Tagen."
+  ],
+  "expectReject": false,
+  "expectUncertainty": true,
+  "uncertaintyKeywords": ["gesamtpreis", "gesamtsumme", "summe", "gesamt"],
+  "expected": {
+    "supplier": "Malerbedarf Alpen GmbH",
+    "date": "2026-03-27",
+    "items": [
+      { "description": "Innenfarbe Weiß 12,5 l", "quantity": 2, "unitPrice": 34.90, "lineTotal": 69.80 },
+      { "description": "Abdeckvlies 1 m x 50 m", "quantity": 1, "unitPrice": 18.50, "lineTotal": 18.50 },
+      { "description": "Kreppband 50 mm", "quantity": 10, "unitPrice": 1.20, "lineTotal": 12.00 }
+    ],
+    "totalPrice": null
+  }
+}

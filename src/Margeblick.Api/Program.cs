@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Margeblick.Api.Data;
 using Margeblick.Api.Endpoints;
+using Margeblick.Core.Ai;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,13 @@ builder.Services.AddSingleton(database);
 builder.Services.AddSingleton(repository);
 builder.Services.AddSingleton(new DemoOptions(seedDemo));
 
+// KI-Backend: lokal und kostenlos (Ollama oder Mock), Konfiguration nur über Umgebungsvariablen.
+var aiOptions = AiOptions.FromEnvironment();
+builder.Services.AddSingleton(aiOptions);
+builder.Services.AddSingleton<IAiProvider>(_ => AiProviderFactory.Create(aiOptions));
+builder.Services.AddSingleton<ReceiptExtractionService>();
+builder.Services.AddSingleton<TrafficLightExplainer>();
+
 var app = builder.Build();
 
 app.UseDefaultFiles();
@@ -43,6 +51,7 @@ app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 app.MapProjectEndpoints();
 app.MapEntryEndpoints();
 app.MapExportEndpoints();
+app.MapAiEndpoints();
 
 app.Run();
 
