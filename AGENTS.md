@@ -48,7 +48,7 @@ Angebots-Budget und geplante Stunden pro Baustelle erfassen, Arbeitsstunden und 
 | **Product Manager Agent** | Definiert den MVP-Scope (max. 3 Kernfunktionen), erstellt Spezifikationen und legt GitHub Issues als Aufgabenliste an. | GitHub Issues, `docs/requirements.md` |
 | **Coding Agent (Freebuff / GitHub Copilot)** | Initialisiert das Repo, baut das MVP im Ordner `/src`, arbeitet Issue für Issue über Branches & PRs ab und ergänzt Unit-Tests für die Kalkulations-/Margenlogik. | GitHub Repo, `/src`, PRs, Unit-Tests |
 | **QA Agent** | Testet das MVP und die Berechnungslogik, prüft Blacklist-/PLZ-Einhaltung und Security (keine Secrets/Lead-Daten im Git-Verlauf!). | `docs/qa-report.md` |
-| **Sales Agent (nur Entwurf!)** | Schreibt individuelle, kurze Erstansprachen (max. 4–5 Sätze, klarer Geld-Vorteil, kein Marketing-Blabla) für die geprüften Leads. | `outreach-drafts.md` (in `.gitignore`!, `[WARTE AUF FREIGABE]`) |
+| **Sales Agent (nur Entwurf!)** | Schreibt individuelle, kurze Erstansprachen (max. 4–5 Sätze, klarer Geld-Vorteil, kein Marketing-Blabla) für die geprüften Leads, ordnet Antworten ein und führt die lokale Pipeline. Ablauf: `docs/sales-playbook.md` (Harvey-Modus). | `outreach-drafts.md` (in `.gitignore`!, `[WARTE AUF FREIGABE]`), `sales-pipeline.md` (lokal) |
 
 ## Pflicht-Dateien
 
@@ -63,6 +63,15 @@ Angebots-Budget und geplante Stunden pro Baustelle erfassen, Arbeitsstunden und 
 | `README.md` | Resume-ready Projektbeschreibung (ohne private Lead-Daten). | ja |
 | `leads.md` | Recherchierte Leads inkl. Kontaktdaten. | **nein – lokal, `.gitignore`** |
 | `outreach-drafts.md` | Individuelle Erstansprachen als Entwurf. | **nein – lokal, `.gitignore`** |
+| `sales-pipeline.md` | Lokale Statusliste der Leads im Harvey-Modus (ID, Status, nächster Schritt). | **nein – lokal, `.gitignore`** |
+
+## Harvey-Modus (Sales-Ablauf)
+
+Vertriebsablauf nach Vorbild des Open-Source-Agenten Harvey, angepasst an diese Regeln. Details: `docs/sales-playbook.md`.
+
+- Der Agent recherchiert Leads, prüft die Ausschlussregeln, schreibt Erstansprachen als Entwurf und ordnet Antworten ein.
+- Er sendet **nie** E-Mails, plant **keine** Follow-ups, greift auf kein Postfach zu und läuft nicht im Hintergrund.
+- Status führt er in `sales-pipeline.md` (lokal, `.gitignore`). Regelprüfung: `python scripts/check-sales-files.py`.
 
 ## MVP-Scope (max. 3 Kernfunktionen)
 
@@ -89,8 +98,8 @@ Nicht im MVP: Login/Rollen, echte Zahlungsabwicklung, E-Mail-Versand, OCR, Plant
 - Jede Änderung nach dem initialen Commit läuft über einen Branch (`feature/…`, `docs/…`, `fix/…`) und
   einen Pull Request mit `Closes #<issue>`.
 - Vor jedem Commit: `dotnet build` und `dotnet test` müssen grün sein.
-- `leads.md` und `outreach-drafts.md` werden **niemals** gestaged oder committet. Vor jedem Push prüfen:
-  `git status --short` und `git ls-files | grep -E "leads|outreach"` (muss leer sein).
+- `leads.md`, `outreach-drafts.md` und `sales-pipeline.md` werden **niemals** gestaged oder committet. Vor jedem Push prüfen:
+  `git status --short` und `git ls-files | grep -E "leads|outreach|sales-pipeline"` (muss leer sein); zusätzlich `python scripts/check-sales-files.py`.
 - Keine Secrets, Tokens oder echten Kunden-/Lead-Daten in Issues, PRs, Commits oder Doku.
 
 ## Build, Test, Run
